@@ -2,7 +2,7 @@
    words   exact text from CDC, in one or more pieces
    where   where on CDC's listing it appears
    end     the end date those words give, or null if they give none
-   closes  true: checked by hand, and it makes the dataset Closed, unless data arrived after the end date.
+   closes  true: approved by the author, and it makes the dataset Closed, unless data arrived after the end date.
            Without it, the entry is only evidence: rules.js had already closed the dataset. */
 (function(){
 /* through: the last data change a person accepted, for a dataset whose data changed just after its end date.
@@ -67,15 +67,10 @@ const NOTES={
  'ype6-idgy':{"words": ["After November 1, 2024, this dataset will no longer be updated"], "where": "description", "end": "2024-11-01"},
  'yviw-z6j5':{"words": ["Reporting of Aggregate Case and Death Count data was discontinued on May 11, 2023", "Although these data will continue to be publicly available, this dataset will no longer be updated."], "where": "description", "end": "2023-05-11"}
 };
-/* Older datasets replaced under a different name. Matched and checked by hand, not by a CDC note. */
-const REPLACED={
- '7mra-9cq9':{"by": "rdmq-nq56", "checked": "2026-12-23", "differs": "The newer dataset has no HHS regions."},
- 'eudc-n39h':{"by": "vncy-2ds7", "checked": "2026-12-23"}
-};
 /* Not rated, and why. */
 const UNRATED={
  '9dzk-mvmi':'CDC lists its schedule as “irregular” in two fields and weekly in a third, so it is not rated.'
 };
-const Notes={NOTES,REPLACED,UNRATED};
+const Notes={NOTES,UNRATED};
 if(typeof module!=='undefined'&&module.exports)module.exports=Notes;else globalThis.Notes=Notes;
 })();

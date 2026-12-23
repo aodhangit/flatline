@@ -114,7 +114,7 @@ dialog{border:0;padding:0;width:min(680px,calc(100vw - 24px));background:var(--b
 <script>
 {
 const $=i=>document.getElementById(i),{GRACE,enough,judge,build}=Rules;
-const API='https://api.us.socrata.com/api/catalog/v1?domains=data.cdc.gov&only=dataset&limit=5000',KEY='flatline-v5';
+const API='https://api.us.socrata.com/api/catalog/v1?domains=data.cdc.gov&only=dataset&limit=5000',KEY='flatline-v6';
 const SAVED_ON=SAVED.on,SAVED_TOTAL=SAVED.total,DAY=864e5;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const date=d=>new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
@@ -156,7 +156,7 @@ function rows(){const q=state.q.toLowerCase().trim(),base=data.filter(a=>(!state
 /* Time used against the time allowed (one update period + 30 days). */
 const gauge=a=>{if(!a.p||a.s==='closed')return'';const ok=a.p+GRACE,over=a.age-ok;return`<div class="gauge"><div>${over>0?`<i style="width:${Math.max(2,ok/a.age*100)}%"></i><i class="x" style="flex:1"></i>`:`<i style="width:${Math.max(2,a.age/ok*100)}%"></i>`}</div><p>${num(a.age)} days since new data. ${num(ok)} days is the limit for this schedule.</p></div>`};
 /* Checker. Pasted text is only read here in the page: it is never sent, stored or run, and always escaped before display. */
-const POSSIBLE={'83ng-twza':'ysd3-txwj','g57i-yx3r':'agz7-4mvg'}; /* group B in review.md, not yet confirmed by hand */
+const REPLACED={'7mra-9cq9':'rdmq-nq56','83ng-twza':'ysd3-txwj','eudc-n39h':'vncy-2ds7','g57i-yx3r':'agz7-4mvg'}; /* group B in review.md, not yet confirmed by hand */
 const ID=/^[a-z0-9]{4}-[a-z0-9]{4}$/,toks=s=>(s.match(/[a-z0-9-]+/g)||[]).map(x=>x.replace(/^-+|-+$/g,'')).filter(x=>ID.test(x));
 /* IDs in plain text also look like year ranges, page ranges and ISSNs, so an unknown one counts only if it could be a real CDC ID. */
 const likely=x=>/^[2-9a-kmnp-z-]+$/.test(x)&&/\d/.test(x)&&/[a-z]/.test(x)&&!/^([a-z])\d{3}-\1\d{3}$/.test(x)&&!/^\d{4}-\d{3}x$/.test(x)&&!/^\d\d(st|nd|rd|th)-/.test(x);
@@ -167,7 +167,7 @@ const STOP=new Set('the of and in for by to from on with or is are at an cdc dat
 function search(words){const w=words.map(x=>x.length>3?x.replace(/s$/,''):x);let best=0;const l=[...cat.values()].map(a=>{const h=a.n.toLowerCase(),k=w.filter(x=>h.includes(x)).length;best=Math.max(best,k);return[k,a]});
  return best*2<w.length||!best?[]:l.filter(x=>x[0]===best).map(x=>x[1]).sort((a,b)=>b.v-a.v)}
 /* Closing notes: what CDC says, where, and the end date it gives (notes.js). */
-const {NOTES,REPLACED,UNRATED}=Notes,CHECKED=SAVED.cards||SAVED.on;
+const {NOTES,UNRATED}=Notes,CHECKED=SAVED.cards||SAVED.on;
 const endDate=e=>e.length>7?date(e):new Date(e+'-01').toLocaleDateString('en-US',{year:'numeric',month:'long',timeZone:'UTC'});
 const why=a=>NOTES[a.id]?.closes?`CDC's page says updates ended ${endDate(NOTES[a.id].end)}, but its data changed after that date, so it is not marked Closed.`
  :SAVED.flagged?.includes(a.id)?"CDC's page has a new note that we have not reviewed yet."
@@ -179,8 +179,8 @@ function evidence(a){const n=NOTES[a.id];if(a.s!=='closed'&&!(a.s==='dark'&&n?.c
 const plain={ok:'New data is arriving on schedule.',none:"We can't say whether new data is late."};
 const sayOf=a=>a.s==='late'?`New data is ${span(a.over)} overdue.`:a.s==='dark'?`No new data for ${span(a.age)}. ${why(a)}`:a.s==='closed'?a.w:UNRATED[a.id]||plain[a.s];
 const link=(id,t)=>`<a href="https://data.cdc.gov/d/${esc(id)}">${esc(t)}</a>`;
-function report(a,dlg){const by=a.s==='closed'&&REPLACED[a.id],r=by?by.by:POSSIBLE[a.id],b=r&&cat.get(r);
- return`<div class="rep ${a.s}"><h3${dlg?' id="dt"':''}>${esc(a.n)}</h3><p class="say"><span class="s ${a.s}">${a.s==='none'?'CDC lists no regular schedule':LABEL[a.s]}</span>${esc(sayOf(a))}${a.s==='closed'&&a.r&&!by?' '+link(a.r,'Open the newer version'):''}</p>${r?`<p class="say"><b>${by?'Replaced by:':'Possible replacement (not yet confirmed):'}</b> ${link(r,b?b.n:r)}${by?`${/[.]$/.test(b?b.n:r)?'':'.'} ${by.differs?by.differs+' ':''}Matched by hand on ${date(by.checked)}.`:''}</p>`:''}${evidence(a)}${gauge(a)}<dl><div><dt>Last new data</dt><dd>${date(a.d)}</dd></div><div><dt>Published schedule</dt><dd>${a.s==='none'?'None listed':every(a.p)}</dd></div><div><dt>CDC's “Last updated”</dt><dd>${date(a.m)}</dd></div></dl>${dlg&&a.t?`<p class="desc">${esc(a.t)}${a.t.length>=600?'…':''}</p>`:''}<div class="acts"><button class="btn" data-note="${esc(a.id)}">Copy citation</button><a class="btn" href="https://data.cdc.gov/d/${esc(a.id)}">Open on data.cdc.gov</a>${dlg?'<button class="btn" data-x>Close</button>':''}</div></div>`}
+function report(a,dlg){const r=REPLACED[a.id],b=r&&cat.get(r);
+ return`<div class="rep ${a.s}"><h3${dlg?' id="dt"':''}>${esc(a.n)}</h3><p class="say"><span class="s ${a.s}">${a.s==='none'?'CDC lists no regular schedule':LABEL[a.s]}</span>${esc(sayOf(a))}${a.s==='closed'&&a.r?' '+link(a.r,'Open the newer version'):''}</p>${r?`<p class="say"><b>Possible replacement (not yet confirmed):</b> ${link(r,b?b.n:r)}</p>`:''}${evidence(a)}${gauge(a)}<dl><div><dt>Last new data</dt><dd>${date(a.d)}</dd></div><div><dt>Published schedule</dt><dd>${a.s==='none'?'None listed':every(a.p)}</dd></div><div><dt>CDC's “Last updated”</dt><dd>${date(a.m)}</dd></div></dl>${dlg&&a.t?`<p class="desc">${esc(a.t)}${a.t.length>=600?'…':''}</p>`:''}<div class="acts"><button class="btn" data-note="${esc(a.id)}">Copy citation</button><a class="btn" href="https://data.cdc.gov/d/${esc(a.id)}">Open on data.cdc.gov</a>${dlg?'<button class="btn" data-x>Close</button>':''}</div></div>`}
 const missing=id=>`<div class="rep"><h3>${esc(id)}</h3><p class="say"><span class="s none">Not found</span>This ID is not in ${data.asOf?`our saved copy of CDC's catalog from ${date(SAVED_ON)}`:"CDC's dataset catalog"}. Check the ID. Charts, maps and filtered views are not covered.</p></div>`;
 const note=a=>`Centers for Disease Control and Prevention. ${a.n}. https://data.cdc.gov/d/${a.id}. Last new data ${date(a.d)}. Accessed ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}.`;
 /* One line for several results. Closed and unscheduled datasets are named separately, since "out of date" can't apply to them. */

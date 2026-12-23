@@ -6,12 +6,12 @@
 
 **Correction:** the first version of this review said that none of the 45 had a closing note. That was wrong. Nine have one, in a card under “Featured Content Using this Data” on the dataset's page. CDC's catalog, which the site reads, doesn't include those cards.
 
-**Update, later on December 23, 2026:** all nine are now Closed on the site, at the author's decision. One, `hwk8-wu83`, had a data change a few hours after its end date (see group C). The author also checked two of the possible replacements by hand (see group B), and those two old datasets are now Closed. The site now counts 34 of 156 as stalled.
+**Update, later on December 23, 2026:** all nine are now Closed on the site, at the author's decision. One, `hwk8-wu83`, had a data change a few hours after its end date (see group C). The site now counts 36 of 158 as stalled.
 
 | Group | Count |
 |---|---|
 | A. Really stalled: no closing note, no replacement found | 19 |
-| B. Replaced under a different name | 4 (2 confirmed by hand and now Closed, 2 not confirmed) |
+| B. Possibly replaced under a different name (not yet confirmed by hand) | 4 |
 | C. Closing note found, in CDC's own words | 9 (all now Closed on the site) |
 | D. Not sure | 13 |
 
@@ -43,7 +43,7 @@
 
 ## B. Possibly replaced under a different name
 
-Checked by hand by the author on December 23, 2026: `7mra-9cq9` → `rdmq-nq56` and `eudc-n39h` → `vncy-2ds7` match, and both old datasets are now Closed. `rdmq-nq56` has no HHS regions. The other two pairs, `83ng-twza` and `g57i-yx3r`, are not confirmed and stay Stalled.
+Not yet confirmed by hand.
 
 | Old dataset | Last new data | Replacement | Why it matches |
 |---|---|---|---|
@@ -67,7 +67,7 @@ CDC lists no update schedule for the last three, so the site can't call them ove
 
 ## Side-by-side comparison of the four pairs
 
-Read from data.cdc.gov on December 23, 2026. Pairs 1 and 2 were confirmed by hand that day. Pairs 3 and 4 are **not confirmed**. CDC's listings don't link the two datasets in any of the pairs.
+Read from data.cdc.gov on December 23, 2026. **None of these is confirmed.** CDC's listings don't link the two datasets in any of the pairs.
 
 ### 1. Emergency visits for COVID-19, flu and RSV
 
@@ -187,7 +187,7 @@ Old: `7mra-9cq9`. Possible replacement: [NSSP Emergency Department Visit Traject
 - **Last new data:** old 2024-10-18, possible replacement 2026-12-23
 - **Closing or moving note:** None found. Neither page mentions the other.
 - **Look for:** Do both show the percent of emergency visits for COVID-19, flu and RSV by state? The newer one adds areas within states and drops the HHS regions. Decide if that still counts as the same dataset.
-- [x] Checked by hand, December 23, 2026. They match. Closed, replaced by `rdmq-nq56`, which has no HHS regions.
+- [ ] Checked. My decision:
 
 ### [Weekly Cumulative Estimated Number of Influenza Vaccinations Administered in Pharmacies and Physician Medical Offices, Adults 18 years and older, United States](https://data.cdc.gov/d/83ng-twza)
 
@@ -205,7 +205,7 @@ Old: `eudc-n39h`. Possible replacement: [Weekly Cumulative Influenza Vaccination
 - **Last new data:** old 2024-05-24, possible replacement 2026-11-20
 - **Closing or moving note:** None that says it ended. The old page says “Archived data are available here: https://data.cdc.gov/resource/vfj2-bfuw”, which points to older data.
 - **Look for:** Both come from the NIS-Flu survey of children 6 months to 17 years. The newer one adds intent to vaccinate. Check that it has the 2023-24 season, so nothing was lost.
-- [x] Checked by hand, December 23, 2026. They match. Closed, replaced by `vncy-2ds7`.
+- [ ] Checked. My decision:
 
 ### [Weekly Cumulative Influenza Vaccination Coverage, by Flu Season and Race/Ethnicity, Medicare Fee-For-Service Beneficiaries aged ≥65 years, United States](https://data.cdc.gov/d/g57i-yx3r)
 
@@ -433,7 +433,8 @@ The site shows the first line.
 
 | If you decide to | Headline | Last new data before 2025 |
 |---|---|---|
-| Change nothing more | **34 of 156** | 27 |
-| Close the other two of B | **32 of 154** | 26 |
+| Change nothing more | **36 of 158** | 29 |
+| Close all four of B | **32 of 154** | 26 |
+| Close only the two of B whose replacement has 2026-27 data | **34 of 156** | 27 |
 
-D stays counted until someone checks it. If those two and every D turned out to be closed, it would be 19 of 141.
+D stays counted until someone checks it. If B and every D turned out to be closed, it would be 19 of 141.

@@ -58,7 +58,7 @@ def last_year_covered(name):
 
 
 def closing_notes(path):
-    """The hand-checked closing notes, each looked up again on CDC's own page. Returns {id: last accepted data date} and any that CDC no longer shows."""
+    """The approved closing notes, each looked up again on CDC's own page. Returns {id: last accepted data date} and any that CDC no longer shows."""
     ends, gone = {}, []
     for i, words, end, through in re.findall(r"'(\w{4}-\w{4})':\{\"words\": \[\"([^\"]+)\"\][^}]*\"end\": \"([\d-]+)\", \"closes\": true(?:, \"through\": \"([\d-]+)\")?", open(path, encoding="utf-8").read()):
         with urllib.request.urlopen(CARDS % i, timeout=30) as r: cards = json.load(r)
@@ -67,12 +67,7 @@ def closing_notes(path):
     return ends, gone
 
 
-def replaced(path):
-    """Older datasets matched by hand to a replacement. Returns {old id: new id}."""
-    return dict(re.findall(r"'(\w{4}-\w{4})':\{\"by\": \"(\w{4}-\w{4})\"", open(path, encoding="utf-8").read()))
-
-
-def judge(results, today, ends={}, swaps={}):
+def judge(results, today, ends={}):
     rows = {}
     for item in results:
         res = item["resource"]
@@ -90,7 +85,6 @@ def judge(results, today, ends={}, swaps={}):
         if i in ends and r["data"] <= ends[i]: r["status"], r["why"] = "closed", "note on CDC's page"; continue
         late = r["age"] - s - GRACE
         if late <= 0: r["status"] = "ok"; continue
-        if i in swaps and rows[swaps[i]]["data"] > r["data"]: r["status"], r["why"] = "closed", "replaced, checked by hand"; continue
         group = newest[same_name_key(r["name"])]
         # A link to an older dataset ("Archived data are here") says nothing about this one.
         text = re.sub(r"archived data (are|is) (available )?here", "", (r["name"] + " " + r["text"]).lower())
@@ -117,10 +111,9 @@ def main():
     else:
         with urllib.request.urlopen(URL, timeout=60) as r: catalog = json.load(r)
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(dt.timezone.utc).date()
-    notes = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "notes.js")
-    ends, gone = closing_notes(notes)
+    ends, gone = closing_notes(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "notes.js"))
     print("closing notes confirmed on CDC's pages:", len(ends), "| no longer there:", gone or "none")
-    mine, site = judge(catalog["results"], today, ends, replaced(notes)), read_site(a.site)
+    mine, site = judge(catalog["results"], today, ends), read_site(a.site)
     count = lambda s: dict(collections.Counter(s))
     print("mine:", len(mine), count(r["status"] for r in mine.values())); print("site:", len(site), count(r["s"] for r in site.values()))
     dark = [r for r in mine.values() if r["status"] == "dark"]

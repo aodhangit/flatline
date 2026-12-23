@@ -1,6 +1,6 @@
 /* Flatline's status rules. The site and the weekly job both use this file, so they can't disagree. */
 (function(){
-const {NOTES,REPLACED}=typeof module!=='undefined'&&module.exports?require('./notes.js'):globalThis.Notes;
+const {NOTES}=typeof module!=='undefined'&&module.exports?require('./notes.js'):globalThis.Notes;
 const GRACE=30,DARK=180,DAY=864e5;
 /* A partial catalog would give wrong counts, so anything below 80% of the usual size is treated as a failed download. */
 const enough=(n,usual)=>n>=usual*.8;
@@ -22,7 +22,7 @@ function topic(n,c){const s=(n+' '+c).toLowerCase();
  return'Chronic illness & health surveys'}
 const judge=(a,now)=>{a.age=Math.max(0,Math.floor((now-Date.parse(a.d))/DAY));a.over=a.age-a.p-GRACE;a.s=a.over<=0?'ok':a.over>DARK?'dark':'late';return a};
 
-/* A hand-checked closing note counts only if no data arrived after the end date it gives. */
+/* An approved closing note counts only if no data arrived after the end date it gives. */
 const ended=(id,d)=>{const n=NOTES[id];return!!(n&&n.closes&&d<=(n.through||n.end))};
 
 function build(results,now){const newest={};
@@ -36,7 +36,6 @@ function build(results,now){const newest={};
   if(a.p===0||/archived?\b/i.test(a.n))close('CDC marks this dataset as finished.');
   else if(ended(a.id,a.d))close("CDC says on the dataset's page that it is no longer updated.");
   else if(a.s==='ok');
-  else if(REPLACED[a.id])close('A newer dataset has replaced it.',REPLACED[a.id].by);
   else if(nw!==a)close('A newer version with the same name exists.',nw.id);
   else if(/no longer (be |being )?updated|(is|was|are|were) archived|archived on|discontinued|no new data/i.test(T))close('CDC says in the description that it ended.');
   else if(yr&&+yr[2]<new Date(now).getUTCFullYear())close('It covers a fixed period that has passed.');

@@ -19,7 +19,7 @@ Students, researchers, reporters and anyone else who cites CDC data.
 | Current | New data arrived within one update period plus 30 days |
 | Overdue | Past that limit by up to 180 days |
 | Stalled | Past that limit by more than 180 days, and no closing note was found (or data arrived after the note's end date) |
-| Closed | Marked as ended by CDC, replaced by a newer dataset, or limited to a period that has passed |
+| Closed | Marked as ended by CDC, replaced by a newer version with the same name, or limited to a period that has passed |
 
 Most CDC datasets list no regular schedule. Flatline shows when they last received data but doesn't rate them.
 
@@ -42,7 +42,7 @@ Download this folder and open `index.html` in a browser. There is nothing to ins
 For anyone changing it (needs [Node](https://nodejs.org) and Python 3):
 
 - `rules.js` holds the status rules. The site and the weekly job both use it.
-- `notes.js` holds CDC's exact words and end dates for closed datasets, and replacements matched by hand.
+- `notes.js` holds CDC's exact words and end date for each closed dataset.
 - `node tests/test.js` runs the tests.
 - `node scripts/weekly.js` refreshes the backup copy (`saved.js`) and adds each dataset's status to `data/history.csv`. It also lists possible new closing notes in `data/to-review.md` for a person to check, and never changes a status because of them. Once the project is on GitHub, this runs every Monday.
 - `scripts/check_accuracy.py` recalculates every status with separate code and lists any differences.
