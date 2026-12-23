@@ -2,7 +2,7 @@
 
 **Is your CDC data still up to date?**
 
-Live site: _link to be added_
+Live site: <https://aodhangit.github.io/flatline/>
 
 Flatline checks when a CDC dataset last received new data. Paste a data.cdc.gov link, a dataset ID or a whole reference list, or search by topic.
 
