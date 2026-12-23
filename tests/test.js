@@ -1,0 +1,48 @@
+/* Tests for the status rules and the weekly job. Run: node tests/test.js */
+const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path');
+const {period,judge,build,enough}=require('../rules.js'),{NOTES,UNRATED}=require('../notes.js'),W=require('../scripts/weekly.js');
+const NOW=Date.parse('2026-12-23T12:00:00Z'),DAY=864e5,ago=n=>new Date(NOW-n*DAY).toISOString();
+let n=0;const test=(name,f)=>{f();n++;console.log('ok  '+name)};
+const item=(id,name,freq,age,description='')=>({resource:{id,name,description,data_updated_at:ago(age),metadata_updated_at:ago(1),page_views:{page_views_last_month:5}},classification:{domain_metadata:freq?[{key:'Common-Core_Update-Frequency',value:freq}]:[]}});
+const status=(...a)=>build([item('aaaa-0001',...a)],NOW)[0].s;
+
+test('schedule wording becomes days',()=>{for(const[t,d]of[['R/P1D',1],['R/P1W ',7],['Weekly (Tuesday)',7],['Biweekly',14],['Four Weeks',28],['Monthly',31],['R/P3M',93],['Annual (R/P1Y)',365],['R/P4Y',1460],['Archived',0],['No longer being updated',0],['irregular',null],['n/a',null]])assert.strictEqual(period(t),d,t)});
+test('limits: one period + 30 days, then 180 more',()=>{for(const[age,s]of[[37,'ok'],[38,'late'],[217,'late'],[218,'dark']])assert.strictEqual(status('Weekly counts','Weekly',age),s,String(age))});
+test('no schedule gets no rating',()=>assert.strictEqual(status('Some data','irregular',2000),'none'));
+test('closed: marked finished, or says so in the description',()=>{assert.strictEqual(status('A','Archived',5),'closed');assert.strictEqual(status('Old counts - ARCHIVED','Weekly',900),'closed');assert.strictEqual(status('A','Weekly',900,'This dataset is no longer updated.'),'closed')});
+test('a link to an older archive is not a closing note',()=>assert.strictEqual(status('A','Weekly',900,'Archived data are here: https://example.org'),'dark'));
+test('closed: a fixed period that has passed, but not while on time',()=>{assert.strictEqual(status('Deaths, 2014-2019','Monthly',900),'closed');assert.strictEqual(status('Deaths, 2015-2019','R/P4Y',900),'ok')});
+test('closed: newer version with the same name',()=>{const r=build([item('aaaa-0001','Asthma rates','Yearly',900),item('bbbb-0002','DQS Asthma rates','Yearly',10)],NOW);assert.deepStrictEqual([r[0].s,r[0].r,r[1].s],['closed','bbbb-0002','ok'])});
+test('closed: a hand-checked note, but not if data arrived after its end date',()=>{const at=(id,d)=>{const x=item(id,'Doses','Daily',1);x.resource.data_updated_at=d+'T06:00:00Z';return build([x],NOW)[0].s};assert.strictEqual(at('unsk-b7fc','2023-05-12'),'closed');assert.strictEqual(at('unsk-b7fc','2023-05-13'),'dark');assert.strictEqual(at('unsk-b7fc','2026-12-23'),'ok');assert.strictEqual(at('hwk8-wu83','2023-10-14'),'closed');assert.strictEqual(at('hwk8-wu83','2023-10-15'),'dark')});
+test('closed: replaced under another name, but not while on time',()=>{const at=age=>build([item('7mra-9cq9','Visits','Weekly',age)],NOW)[0];assert.deepStrictEqual([at(700).s,at(700).r,at(5).s],['closed','rdmq-nq56','ok']);assert.strictEqual(build([item('83ng-twza','Doses','Weekly',900)],NOW)[0].s,'dark')});
+test('every note has words, a place and a real end date or none',()=>{for(const[id,n]of Object.entries(NOTES)){assert(/^\w{4}-\w{4}$/.test(id)&&n.words.length&&n.words.every(w=>w.trim())&&n.where,id);assert(n.end===null||/^\d{4}-\d\d(-\d\d)?$/.test(n.end)&&!isNaN(Date.parse(n.end)),id);if(n.closes)assert(/^\d{4}-\d\d-\d\d$/.test(n.end),id)}});
+test('a partial catalog is refused',()=>{assert(!enough(400,1103));assert(!enough(undefined,1103));assert(enough(1000,1103))});
+
+/* The weekly job, in a throwaway folder. */
+const catalog=(k=100)=>{const results=Array.from({length:k},(_,i)=>item('d'+String(i).padStart(3,'0')+'-aaaa','Dataset '+i+'x',i%2?'Weekly':'',i));return{results,resultSetSize:k}};
+const seed=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'flatline-'));fs.writeFileSync(path.join(d,'saved.js'),'var SAVED='+JSON.stringify({on:'2026-12-14',total:100,rows:catalog().results.map((x,i)=>[x.resource.id,'',null,'','',0,'',i%2?'ok':'none'])})+';\n');return d};
+const go=(d,c,now=NOW)=>W.run(c,{from:d,out:d,now}),look=d=>fs.readdirSync(d,{recursive:true}).sort().map(f=>{const p=path.join(d,f);return fs.statSync(p).isFile()?[f,fs.readFileSync(p,'utf8')]:f});
+
+test('a good run updates the backup and the history',()=>{const d=seed();go(d,catalog());const s=W.readSaved(path.join(d,'saved.js')),h=fs.readFileSync(path.join(d,'data/history.csv'),'utf8').trim().split('\n');assert.deepStrictEqual([s.on,s.total,s.rows.length,h.length],['2026-12-23',100,100,101]);assert.strictEqual(h[0],'date,id,status,last_new_data');assert(h[2].startsWith('2026-12-23,d001-aaaa,current,'))});
+test('same day twice: no repeats. Next week: added below',()=>{const d=seed();go(d,catalog());go(d,catalog());const f=path.join(d,'data/history.csv'),c=()=>fs.readFileSync(f,'utf8').trim().split('\n').length;assert.strictEqual(c(),101);go(d,catalog(),NOW+7*DAY);assert.strictEqual(c(),201)});
+const bad={'far fewer datasets':()=>catalog(60),'cut-off download':()=>({...catalog(95),resultSetSize:100}),'not a catalog':()=>({error:'busy'}),'empty reply':()=>null,'no datasets':()=>({results:[],resultSetSize:0}),
+ 'schedules vanished':()=>{const c=catalog();c.results.forEach(r=>r.classification.domain_metadata=[]);return c},'dates vanished':()=>{const c=catalog();delete c.results[3].resource.data_updated_at;return c},'repeated IDs':()=>{const c=catalog();c.results[1].resource.id=c.results[0].resource.id;return c}};
+for(const[name,make]of Object.entries(bad))test('changes nothing and fails: '+name,()=>{const d=seed();go(d,catalog());const before=look(d);assert.throws(()=>go(d,make(),NOW+7*DAY));assert.deepStrictEqual(look(d),before)});
+
+/* Closing notes: flagged for a person, never acted on. */
+const rated=()=>build([item('aaaa-0001','Counts','Weekly',900),item('unsk-b7fc','Doses','Daily',1500),item('hwk8-wu83','Doses 2','Daily',1000)],NOW),kinds=(c,l=rated())=>W.findNotes(l,c).map(f=>f.id+' '+f.kind);
+const CARD='Announcement: This dataset is no longer being updated as of ',good={'aaaa-0001':[],'unsk-b7fc':[CARD+'May 12, 2023.'],'hwk8-wu83':[CARD+'October 13, 2023.']};
+test('notes: a data change that was accepted by hand is not flagged',()=>{const x=item('hwk8-wu83','Doses 2','Daily',1);x.resource.data_updated_at='2023-10-14T06:00:00Z';assert.deepStrictEqual(kinds(good,build([x],NOW)),[])});
+test('notes: a known note is quiet, data after its end date is not',()=>assert.deepStrictEqual(kinds(good),['hwk8-wu83 data after end date']));
+test('notes: a new one is flagged and the status stays',()=>{const l=rated();assert.deepStrictEqual(kinds({...good,'aaaa-0001':[CARD+'June 1, 2026.']},l),['aaaa-0001 new note','hwk8-wu83 data after end date']);assert.strictEqual(l[0].s,'dark')});
+test('notes: an ordinary card is not flagged',()=>assert.deepStrictEqual(kinds({...good,'aaaa-0001':['Dashboard: Interactive tool, updated weekly']}),['hwk8-wu83 data after end date']));
+test('notes: one that disappears is flagged',()=>assert.deepStrictEqual(kinds({...good,'unsk-b7fc':[]}),['unsk-b7fc note gone','hwk8-wu83 data after end date']));
+test('notes: a full run saves the list, the flag and the check date, and changes no status',()=>{const d=seed(),c=catalog(),with_=t=>Object.fromEntries(c.results.map(x=>[x.resource.id,x.resource.id==='d001-aaaa'?[t]:[]]));
+ const run=(t,now)=>{W.run(c,{from:d,out:d,now,cards:t&&with_(t)});return W.readSaved(path.join(d,'saved.js'))},st=s=>s.rows.map(r=>r[7]).join(),file=path.join(d,'data/to-review.md');
+ const a=run('Weekly tool',NOW);assert.deepStrictEqual([a.cards,a.flagged],['2026-12-23',[]]);assert(/Nothing to review/.test(fs.readFileSync(file,'utf8')));
+ const b=run('This dataset has been retired. <script>',NOW);assert.deepStrictEqual(b.flagged,['d001-aaaa']);assert.strictEqual(st(a),st(b));const list=fs.readFileSync(file,'utf8');assert(/d001-aaaa/.test(list)&&!/[^\\]<script/.test(list));
+ /* Pages unreadable the next week: old date, flags and list are kept. */
+ const e=run(null,NOW+7*DAY);assert.deepStrictEqual([e.on,e.cards,e.flagged],['2026-12-30','2026-12-23',['d001-aaaa']]);assert.strictEqual(fs.readFileSync(file,'utf8'),list)});
+
+test('the backup copy in this folder is complete and readable by the site',()=>{const s=W.readSaved(path.join(__dirname,'..','saved.js'));assert.strictEqual(s.rows.length,s.total);assert(s.total>=800);assert(s.rows.every(r=>/^\w{4}-\w{4}$/.test(r[0])&&r[1]&&/^\d{4}-\d\d-\d\d$/.test(r[3])&&['ok','late','dark','closed','none'].includes(r[7])))});
+console.log(n+' tests passed');
