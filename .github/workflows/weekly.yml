@@ -1,0 +1,33 @@
+# Refreshes the backup copy and the status history, and lists possible closing notes to review.
+# Runs every Monday at 14:00 UTC (9 or 10 a.m. Eastern), or by hand from the Actions tab.
+name: Weekly refresh
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: weekly-refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the rules and the script
+        run: node tests/test.js
+      - name: Download CDC's catalog and update the files
+        run: node scripts/weekly.js
+      - name: Save the changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add saved.js data/history.csv data/to-review.md
+          git diff --cached --quiet || git commit -m "Weekly refresh $(date -u +%F)"
+          git push
+      # GitHub doesn't rebuild the site after a workflow's own commit, so ask for it.
+      - name: Rebuild the live site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::The files were saved, but the live site was not rebuilt. Check Settings, then Pages."

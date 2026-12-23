@@ -44,7 +44,7 @@ For anyone changing it (needs [Node](https://nodejs.org) and Python 3):
 - `rules.js` holds the status rules. The site and the weekly job both use it.
 - `notes.js` holds CDC's exact words and end date for each closed dataset.
 - `node tests/test.js` runs the tests.
-- `node scripts/weekly.js` refreshes the backup copy (`saved.js`) and adds each dataset's status to `data/history.csv`. It also lists possible new closing notes in `data/to-review.md` for a person to check, and never changes a status because of them. Once the project is on GitHub, this runs every Monday.
+- `node scripts/weekly.js` refreshes the backup copy (`saved.js`) and adds each dataset's status to `data/history.csv`. It also lists possible new closing notes in `data/to-review.md` for a person to check, and never changes a status because of them. On GitHub, this runs every Monday.
 - `scripts/check_accuracy.py` recalculates every status with separate code and lists any differences.
 
 ## Credits
