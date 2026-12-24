@@ -8,7 +8,7 @@ These are state, nonprofit and university sources on the same topics as ten stal
 
 ## 1. Foodborne outbreaks
 
-CDC: [National Outbreak Reporting System (NORS)](https://data.cdc.gov/d/5xkq-dg7x), last new data Dec 20, 2024.
+CDC: [National Outbreak Reporting System (NORS)](https://data.cdc.gov/d/5xkq-dg7x), data last changed Dec 20, 2024.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -17,7 +17,7 @@ CDC: [National Outbreak Reporting System (NORS)](https://data.cdc.gov/d/5xkq-dg7
 
 ## 2. Anxiety and depression
 
-CDC: [Indicators of Anxiety or Depression](https://data.cdc.gov/d/8pt5-q6wp), last new data Oct 4, 2024.
+CDC: [Indicators of Anxiety or Depression](https://data.cdc.gov/d/8pt5-q6wp), data last changed Oct 4, 2024.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -27,7 +27,7 @@ CDC: [Indicators of Anxiety or Depression](https://data.cdc.gov/d/8pt5-q6wp), la
 
 ## 3. Disability
 
-CDC: [Disability and Health Data System](https://data.cdc.gov/d/k62p-6esq), last new data Jul 19, 2024.
+CDC: [Disability and Health Data System](https://data.cdc.gov/d/k62p-6esq), data last changed Jul 19, 2024.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -37,7 +37,7 @@ CDC: [Disability and Health Data System](https://data.cdc.gov/d/k62p-6esq), last
 
 ## 4. Births and deaths by month
 
-CDC: [Provisional Counts for Live Births, Deaths, and Infant Deaths](https://data.cdc.gov/d/hmz2-vwda), last new data Dec 11, 2024.
+CDC: [Provisional Counts for Live Births, Deaths, and Infant Deaths](https://data.cdc.gov/d/hmz2-vwda), data last changed Dec 11, 2024.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -46,7 +46,7 @@ CDC: [Provisional Counts for Live Births, Deaths, and Infant Deaths](https://dat
 
 ## 5. Health insurance coverage
 
-CDC: [Indicators of Health Insurance Coverage](https://data.cdc.gov/d/jb9g-gnvr), last new data Oct 4, 2024.
+CDC: [Indicators of Health Insurance Coverage](https://data.cdc.gov/d/jb9g-gnvr), data last changed Oct 4, 2024.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -55,7 +55,7 @@ CDC: [Indicators of Health Insurance Coverage](https://data.cdc.gov/d/jb9g-gnvr)
 
 ## 6. RSV lab tests
 
-CDC: [RSV Laboratory Data (NREVSS)](https://data.cdc.gov/d/52kb-ccu2), last new data Oct 21, 2022.
+CDC: [RSV Laboratory Data (NREVSS)](https://data.cdc.gov/d/52kb-ccu2), data last changed Oct 21, 2022.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -66,7 +66,7 @@ CDC: [RSV Laboratory Data (NREVSS)](https://data.cdc.gov/d/52kb-ccu2), last new 
 
 ## 7. Childhood obesity
 
-CDC: [Obesity among children and adolescents](https://data.cdc.gov/d/9gay-j69q), last new data Apr 28, 2022.
+CDC: [Obesity among children and adolescents](https://data.cdc.gov/d/9gay-j69q), data last changed Apr 28, 2022.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -75,7 +75,7 @@ CDC: [Obesity among children and adolescents](https://data.cdc.gov/d/9gay-j69q),
 
 ## 8. Adult flu vaccination
 
-CDC: [Flu Vaccination Coverage, Adults 18 and older](https://data.cdc.gov/d/kmap-fsfn), last new data Apr 1, 2022.
+CDC: [Flu Vaccination Coverage, Adults 18 and older](https://data.cdc.gov/d/kmap-fsfn), data last changed Apr 1, 2022.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -85,7 +85,7 @@ CDC: [Flu Vaccination Coverage, Adults 18 and older](https://data.cdc.gov/d/kmap
 
 ## 9. Botulism
 
-CDC: [Botulism](https://data.cdc.gov/d/66i6-hisz), last new data May 23, 2019.
+CDC: [Botulism](https://data.cdc.gov/d/66i6-hisz), data last changed May 23, 2019.
 
 | Source | Last update | How it differs |
 |---|---|---|
@@ -94,7 +94,7 @@ CDC: [Botulism](https://data.cdc.gov/d/66i6-hisz), last new data May 23, 2019.
 
 ## 10. Autism prevalence studies
 
-CDC: [autism prevalence studies](https://data.cdc.gov/d/9mw4-6adp), last new data May 2, 2023.
+CDC: [autism prevalence studies](https://data.cdc.gov/d/9mw4-6adp), data last changed May 2, 2023.
 
 | Source | Last update | How it differs |
 |---|---|---|

@@ -20,14 +20,21 @@ function topic(n,c){const s=(n+' '+c).toLowerCase();
  if(/covid|respiratory|influenza|rsv|sars|nssp|wastewater|resp-|epidemic|seropreval/.test(s))return'Respiratory viruses & wastewater';
  if(/death|birth|mortality|vital|infant/.test(s))return'Births & deaths';
  return'Chronic illness & health surveys'}
+/* CDC's "Last Updated" label is the later of two dates: when the data changed, and when the page's details were edited.
+   Used only to show that label, never for a status. */
+const label=r=>[r.metadata_updated_at||r.updatedAt,r.data_updated_at].map(d=>d.slice(0,10)).sort().pop();
 const judge=(a,now)=>{a.age=Math.max(0,Math.floor((now-Date.parse(a.d))/DAY));a.over=a.age-a.p-GRACE;a.s=a.over<=0?'ok':a.over>DARK?'dark':'late';return a};
 
+/* A description closes a dataset only if CDC's exact words are saved in notes.js and are still there. Similar wording
+   can be about something else, such as an older system, so it is only marked (u) as not reviewed. */
+const saysEnded=a=>{const n=NOTES[a.id];return!!(n&&n.where==='description'&&n.words.every(w=>a.t.includes(w)))};
+const ENDING=/no longer (be |being )?updated|(is|was|are|were) archived|archived on|discontinued|no new data/i;
 /* An approved closing note counts only if no data arrived after the end date it gives. */
 const ended=(id,d)=>{const n=NOTES[id];return!!(n&&n.closes&&d<=(n.through||n.end))};
 
 function build(results,now){const newest={};
  const all=results.filter(x=>x.resource.data_updated_at).map(x=>{const r=x.resource,m=x.classification.domain_metadata||[],g=k=>((m.find(a=>a.key===k)||{}).value||'').trim();
-  return{id:r.id,n:strip(r.name).replace(/,(?=[A-Z])/g,', '),f:g('Common-Core_Update-Frequency')||g('Common-Core-3_Update-Frequency')||g('Data-Quality_Update-Frequency'),d:r.data_updated_at.slice(0,10),m:(r.metadata_updated_at||r.updatedAt).slice(0,10),v:r.page_views?.page_views_last_month||0,c:x.classification.domain_category||'',t:strip(r.description)}});
+  return{id:r.id,n:strip(r.name).replace(/,(?=[A-Z])/g,', '),f:g('Common-Core_Update-Frequency')||g('Common-Core-3_Update-Frequency')||g('Data-Quality_Update-Frequency'),d:r.data_updated_at.slice(0,10),m:label(r),v:r.page_views?.page_views_last_month||0,c:x.classification.domain_category||'',t:strip(r.description)}});
  all.forEach(a=>{const k=norm(a.n);if(!newest[k]||a.d>newest[k].d)newest[k]=a});
  return all.map(a=>{a.p=a.f?period(a.f):null;if(a.p===null)return{id:a.id,n:a.n,d:a.d,m:a.m,v:a.v,s:'none'};a.topic=topic(a.n,a.c);judge(a,now);
   const T=(a.n+' '+a.t).replace(/archived data (are|is) (available )?here/ig,''),nw=newest[norm(a.n)];
@@ -37,9 +44,10 @@ function build(results,now){const newest={};
   else if(ended(a.id,a.d))close("CDC says on the dataset's page that it is no longer updated.");
   else if(a.s==='ok');
   else if(nw!==a)close('A newer version with the same name exists.',nw.id);
-  else if(/no longer (be |being )?updated|(is|was|are|were) archived|archived on|discontinued|no new data/i.test(T))close('CDC says in the description that it ended.');
+  else if(saysEnded(a))close('CDC says in the description that it ended.');
   else if(yr&&+yr[2]<new Date(now).getUTCFullYear())close('It covers a fixed period that has passed.');
+  if(a.s!=='closed'&&a.s!=='ok'&&ENDING.test(T))a.u=1;
   a.t=a.t.slice(0,600);return a})}
-const Rules={GRACE,DARK,enough,period,topic,judge,ended,build};
+const Rules={GRACE,DARK,enough,strip,period,topic,judge,ended,build};
 if(typeof module!=='undefined'&&module.exports)module.exports=Rules;else globalThis.Rules=Rules;
 })();

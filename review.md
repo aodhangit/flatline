@@ -4,6 +4,8 @@
 
 **How:** read each full description, footnotes and other listing fields on data.cdc.gov, then searched all 1,103 catalog entries for newer versions by name, topic and columns. For likely matches, compared the actual data. Later the same day, read the “Featured Content” cards of all 226 scheduled datasets, and opened 34 pages in a browser: every page in the hand-check sheet, plus the rest of group C. Attached files, such as data dictionaries, were not opened. These are automated and AI-assisted findings and still need a human check.
 
+**Wording:** “last new data” in this file means the date the data last changed. A change can be a correction rather than new data.
+
 **Correction:** the first version of this review said that none of the 45 had a closing note. That was wrong. Nine have one, in a card under “Featured Content Using this Data” on the dataset's page. CDC's catalog, which the site reads, doesn't include those cards.
 
 **Update, later on December 23, 2026:** all nine are now Closed on the site, at the author's decision. One, `hwk8-wu83`, had a data change a few hours after its end date (see group C). The site now counts 36 of 158 as stalled.
@@ -135,6 +137,8 @@ Read from data.cdc.gov on December 23, 2026. **None of these is confirmed.** CDC
 
 ## C. Closing note found
 
+**Read by the author:** all nine notes below, on CDC's pages, on December 24, 2026. They match. This covers only these nine notes. The stalled datasets and the possible replacements have not been checked by hand.
+
 The note is in the “Featured Content” card on each page. All nine pages were opened again on December 23, 2026, and the exact time of the last data change was compared with the end date.
 
 - **Eight are Closed.** Their data last changed on the end date itself, and their newest rows are from two days earlier.
@@ -176,7 +180,9 @@ Read the “Featured Content” cards of all 226 datasets with a schedule on Dec
 
 ## Hand-check sheet
 
-Nothing here is confirmed. Open each link, scroll to “Featured Content Using this Data” and read the full description, then fill in your decision.
+This sheet covers 21 of the 36 datasets counted as Stalled on December 23, plus five that are now Closed. The other 15 Stalled ones have no entry here.
+
+Nothing here is confirmed, except that the author has read the closing notes of the five Closed datasets (see group C). Open each link, scroll to “Featured Content Using this Data” and read the full description, then fill in your decision.
 
 ## 1. The four possible replacements
 

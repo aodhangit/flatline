@@ -1,11 +1,17 @@
-/* CDC's own words about datasets that ended. The site, the backup copy and the weekly job all read this file.
+/* CDC's own words about datasets that ended.
+   How they were checked: Claude, an AI assistant, found them, and software matched the nine "closes" notes
+   word for word against CDC's pages. The author approved closing those nine, and read
+   the notes on CDC's pages on December 24, 2026. That covers only those nine, not the other entries here.
+   The site, the backup copy and the weekly job all read this file.
    words   exact text from CDC, in one or more pieces
    where   where on CDC's listing it appears
+           ("description, about something else" keeps the weekly job from listing those words again, and closes nothing)
    end     the end date those words give, or null if they give none
    closes  true: approved by the author, and it makes the dataset Closed, unless data arrived after the end date.
-           Without it, the entry is only evidence: rules.js had already closed the dataset. */
+           Without it, the entry is evidence for a dataset that rules.js closes. Words from a description also
+           do the closing: rules.js looks for these exact words there, and for no others. */
 (function(){
-/* through: the last data change a person accepted, for a dataset whose data changed just after its end date.
+/* through: the last data change the author accepted, for a dataset whose data changed just after its end date.
    Any later change makes the note stop counting. */
 const NOTES={
  '3pbe-qh9z':{"words": ["This dataset is no longer being updated as of May 12, 2023."], "where": "Featured Content card", "end": "2023-05-12", "closes": true},

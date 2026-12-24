@@ -46,8 +46,10 @@ def same_name_key(name):
     return "".join(c for c in name.replace("(archived)", "") if c in "abcdefghijklmnopqrstuvwxyz0123456789")
 
 
-ENDED = ["no longer updated", "no longer be updated", "no longer being updated", "is archived", "was archived", "are archived",
-         "were archived", "archived on", "discontinued", "no new data"]
+def saved_words(path):
+    """CDC's exact closing words from descriptions, as saved in notes.js: {id: [words]}. Nothing else in a description closes a dataset."""
+    found = re.findall(r"'(\w{4}-\w{4})':\{\"words\": (\[.*?\]), \"where\": \"description\"", open(path, encoding="utf-8").read())
+    return {i: json.loads(words) for i, words in found}
 
 
 def last_year_covered(name):
@@ -67,14 +69,14 @@ def closing_notes(path):
     return ends, gone
 
 
-def judge(results, today, ends={}):
+def judge(results, today, ends={}, said={}):
     rows = {}
     for item in results:
         res = item["resource"]
         meta = {m["key"]: m["value"].strip() for m in item["classification"].get("domain_metadata", [])}
         raw = next((meta[f] for f in FIELDS if meta.get(f)), "")
         rows[res["id"]] = dict(name=plain(res["name"]), text=plain(res.get("description")), raw=raw, schedule=read_schedule(raw),
-                               data=res["data_updated_at"][:10], label=(res.get("metadata_updated_at") or res["updatedAt"])[:10])
+                               data=res["data_updated_at"][:10], label=res["updatedAt"][:10])  # the date CDC itself shows as "Last Updated"
     newest = collections.defaultdict(list)
     for i, r in rows.items(): newest[same_name_key(r["name"])].append((r["data"], i))
     for i, r in rows.items():
@@ -86,11 +88,9 @@ def judge(results, today, ends={}):
         late = r["age"] - s - GRACE
         if late <= 0: r["status"] = "ok"; continue
         group = newest[same_name_key(r["name"])]
-        # A link to an older dataset ("Archived data are here") says nothing about this one.
-        text = re.sub(r"archived data (are|is) (available )?here", "", (r["name"] + " " + r["text"]).lower())
         year = last_year_covered(r["name"])
         if max(d for d, _ in group) > r["data"]: r["status"], r["why"] = "closed", "newer version, same name"
-        elif any(p in text for p in ENDED): r["status"], r["why"] = "closed", "description says it ended"
+        elif i in said and all(w in r["text"] for w in said[i]): r["status"], r["why"] = "closed", "description says it ended"
         elif year and year < today.year: r["status"], r["why"] = "closed", "fixed period has passed"
         else: r["status"] = "dark" if late > STALLED_AFTER else "late"
     return rows
@@ -111,20 +111,21 @@ def main():
     else:
         with urllib.request.urlopen(URL, timeout=60) as r: catalog = json.load(r)
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(dt.timezone.utc).date()
-    ends, gone = closing_notes(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "notes.js"))
+    notes = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "notes.js")
+    ends, gone = closing_notes(notes)
     print("closing notes confirmed on CDC's pages:", len(ends), "| no longer there:", gone or "none")
-    mine, site = judge(catalog["results"], today, ends), read_site(a.site)
+    mine, site = judge(catalog["results"], today, ends, saved_words(notes)), read_site(a.site)
     count = lambda s: dict(collections.Counter(s))
     print("mine:", len(mine), count(r["status"] for r in mine.values())); print("site:", len(site), count(r["s"] for r in site.values()))
     dark = [r for r in mine.values() if r["status"] == "dark"]
-    print("stalled with last new data before 2025:", sum(r["data"] < "2025" for r in dark))
+    print("stalled, data last changed before 2025:", sum(r["data"] < "2025" for r in dark))
     bad = len(gone)
     for i in sorted(set(mine) | set(site)):
         m, s = mine.get(i), site.get(i)
         if not m or not s: bad += 1; print("only in", "mine" if m else "site", i); continue
         diffs = []
         if m["status"] != s["s"]: diffs.append(f"status {m['status']} vs site {s['s']}")
-        if m["data"] != s["d"]: diffs.append(f"last new data {m['data']} vs {s['d']}")
+        if m["data"] != s["d"]: diffs.append(f"data last changed {m['data']} vs {s['d']}")
         if m["label"] != s["m"]: diffs.append(f"CDC label {m['label']} vs {s['m']}")
         if m["schedule"] is not None and (0 if m["schedule"] == "finished" else m["schedule"]) != s.get("p"): diffs.append(f"schedule {m['schedule']} vs {s.get('p')}")
         if "n" in s and s["n"] != re.sub(r",(?=[A-Z])", ", ", m["name"]): diffs.append(f"name {m['name']!r} vs {s['n']!r}")

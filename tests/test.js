@@ -1,6 +1,6 @@
 /* Tests for the status rules and the weekly job. Run: node tests/test.js */
 const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path');
-const {period,judge,build,enough}=require('../rules.js'),{NOTES,UNRATED}=require('../notes.js'),W=require('../scripts/weekly.js');
+const {period,build,enough}=require('../rules.js'),{NOTES,UNRATED}=require('../notes.js'),W=require('../scripts/weekly.js');
 const NOW=Date.parse('2026-12-23T12:00:00Z'),DAY=864e5,ago=n=>new Date(NOW-n*DAY).toISOString();
 let n=0;const test=(name,f)=>{f();n++;console.log('ok  '+name)};
 const item=(id,name,freq,age,description='')=>({resource:{id,name,description,data_updated_at:ago(age),metadata_updated_at:ago(1),page_views:{page_views_last_month:5}},classification:{domain_metadata:freq?[{key:'Common-Core_Update-Frequency',value:freq}]:[]}});
@@ -9,7 +9,14 @@ const status=(...a)=>build([item('aaaa-0001',...a)],NOW)[0].s;
 test('schedule wording becomes days',()=>{for(const[t,d]of[['R/P1D',1],['R/P1W ',7],['Weekly (Tuesday)',7],['Biweekly',14],['Four Weeks',28],['Monthly',31],['R/P3M',93],['Annual (R/P1Y)',365],['R/P4Y',1460],['Archived',0],['No longer being updated',0],['irregular',null],['n/a',null]])assert.strictEqual(period(t),d,t)});
 test('limits: one period + 30 days, then 180 more',()=>{for(const[age,s]of[[37,'ok'],[38,'late'],[217,'late'],[218,'dark']])assert.strictEqual(status('Weekly counts','Weekly',age),s,String(age))});
 test('no schedule gets no rating',()=>assert.strictEqual(status('Some data','irregular',2000),'none'));
-test('closed: marked finished, or says so in the description',()=>{assert.strictEqual(status('A','Archived',5),'closed');assert.strictEqual(status('Old counts - ARCHIVED','Weekly',900),'closed');assert.strictEqual(status('A','Weekly',900,'This dataset is no longer updated.'),'closed')});
+test('closed: marked finished, or says so in the description',()=>{assert.strictEqual(status('A','Archived',5),'closed');assert.strictEqual(status('Old counts - ARCHIVED','Weekly',900),'closed')});
+/* gvsb-yw6g is about current data, but its description says an older system's data "are archived". It was once at risk of closing by mistake. */
+const described=(id,text)=>build([item(id,'Hospital counts','Weekly',900,text)],NOW)[0],OLDER='Data from the earlier system are archived at health.data.gov.',ENDS='As of September 12, 2025, this dataset is archived, and no new data will be added.';
+test('a description that mentions an archive does not close a dataset',()=>{for(const t of[OLDER,'This dataset is no longer updated.','Reporting was discontinued.']){const a=described('gvsb-yw6g',t);assert.deepStrictEqual([a.s,a.u],['dark',1],t)}});
+test('a description closes only with the exact saved words, still in place',()=>{assert(!NOTES['gvsb-yw6g']);assert.strictEqual(described('2ew6-ywp6',ENDS).s,'closed');assert.strictEqual(described('2ew6-ywp6',OLDER).s,'dark');assert.strictEqual(described('gvsb-yw6g',ENDS).s,'dark')});
+/* CDC's "Last Updated" label is the later of the page edit and the data change. */
+test('CDC\'s label is the later of the two dates, and never changes a status',()=>{const at=(meta,d)=>{const x=item('8yup-c35n','Counts','Weekly',1);x.resource.metadata_updated_at=meta+'T06:00:00Z';x.resource.data_updated_at=d+'T06:00:00Z';const a=build([x],NOW)[0];return[a.m,a.d,a.s]};
+ assert.deepStrictEqual(at('2026-09-10','2026-11-20'),['2026-11-20','2026-11-20','ok']);assert.deepStrictEqual(at('2026-12-14','2024-10-04'),['2026-12-14','2024-10-04','dark'])});
 test('a link to an older archive is not a closing note',()=>assert.strictEqual(status('A','Weekly',900,'Archived data are here: https://example.org'),'dark'));
 test('closed: a fixed period that has passed, but not while on time',()=>{assert.strictEqual(status('Deaths, 2014-2019','Monthly',900),'closed');assert.strictEqual(status('Deaths, 2015-2019','R/P4Y',900),'ok')});
 test('closed: newer version with the same name',()=>{const r=build([item('aaaa-0001','Asthma rates','Yearly',900),item('bbbb-0002','DQS Asthma rates','Yearly',10)],NOW);assert.deepStrictEqual([r[0].s,r[0].r,r[1].s],['closed','bbbb-0002','ok'])});
@@ -22,7 +29,7 @@ const catalog=(k=100)=>{const results=Array.from({length:k},(_,i)=>item('d'+Stri
 const seed=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'flatline-'));fs.writeFileSync(path.join(d,'saved.js'),'var SAVED='+JSON.stringify({on:'2026-12-14',total:100,rows:catalog().results.map((x,i)=>[x.resource.id,'',null,'','',0,'',i%2?'ok':'none'])})+';\n');return d};
 const go=(d,c,now=NOW)=>W.run(c,{from:d,out:d,now}),look=d=>fs.readdirSync(d,{recursive:true}).sort().map(f=>{const p=path.join(d,f);return fs.statSync(p).isFile()?[f,fs.readFileSync(p,'utf8')]:f});
 
-test('a good run updates the backup and the history',()=>{const d=seed();go(d,catalog());const s=W.readSaved(path.join(d,'saved.js')),h=fs.readFileSync(path.join(d,'data/history.csv'),'utf8').trim().split('\n');assert.deepStrictEqual([s.on,s.total,s.rows.length,h.length],['2026-12-23',100,100,101]);assert.strictEqual(h[0],'date,id,status,last_new_data');assert(h[2].startsWith('2026-12-23,d001-aaaa,current,'))});
+test('a good run updates the backup and the history',()=>{const d=seed();go(d,catalog());const s=W.readSaved(path.join(d,'saved.js')),h=fs.readFileSync(path.join(d,'data/history.csv'),'utf8').trim().split('\n');assert.deepStrictEqual([s.on,s.total,s.rows.length,h.length],['2026-12-23',100,100,101]);assert.strictEqual(h[0],'date,id,status,data_last_changed');assert(h[2].startsWith('2026-12-23,d001-aaaa,current,'))});
 test('same day twice: no repeats. Next week: added below',()=>{const d=seed();go(d,catalog());go(d,catalog());const f=path.join(d,'data/history.csv'),c=()=>fs.readFileSync(f,'utf8').trim().split('\n').length;assert.strictEqual(c(),101);go(d,catalog(),NOW+7*DAY);assert.strictEqual(c(),201)});
 const bad={'far fewer datasets':()=>catalog(60),'cut-off download':()=>({...catalog(95),resultSetSize:100}),'not a catalog':()=>({error:'busy'}),'empty reply':()=>null,'no datasets':()=>({results:[],resultSetSize:0}),
  'schedules vanished':()=>{const c=catalog();c.results.forEach(r=>r.classification.domain_metadata=[]);return c},'dates vanished':()=>{const c=catalog();delete c.results[3].resource.data_updated_at;return c},'repeated IDs':()=>{const c=catalog();c.results[1].resource.id=c.results[0].resource.id;return c}};
@@ -36,6 +43,11 @@ test('notes: a known note is quiet, data after its end date is not',()=>assert.d
 test('notes: a new one is flagged and the status stays',()=>{const l=rated();assert.deepStrictEqual(kinds({...good,'aaaa-0001':[CARD+'June 1, 2026.']},l),['aaaa-0001 new note','hwk8-wu83 data after end date']);assert.strictEqual(l[0].s,'dark')});
 test('notes: an ordinary card is not flagged',()=>assert.deepStrictEqual(kinds({...good,'aaaa-0001':['Dashboard: Interactive tool, updated weekly']}),['hwk8-wu83 data after end date']));
 test('notes: one that disappears is flagged',()=>assert.deepStrictEqual(kinds({...good,'unsk-b7fc':[]}),['unsk-b7fc note gone','hwk8-wu83 data after end date']));
+test('notes: descriptions are flagged for review, and the status stays',()=>{const desc=t=>{const d=seed(),c=catalog();c.results[1].resource.description=t;const last=()=>W.readSaved(path.join(d,'saved.js')).rows.map(r=>r[7]).join(),was=build(catalog().results,NOW).map(a=>a.s).join();const m=W.run(c,{from:d,out:d,now:NOW,cards:Object.fromEntries(c.results.map(x=>[x.resource.id,[]]))}),s=W.readSaved(path.join(d,'saved.js'));
+  assert.strictEqual(last(),was);return[m.found.map(f=>f.kind+' '+f.text),s.flagged,fs.readFileSync(path.join(d,'data/to-review.md'),'utf8')]};
+ const[f,g,l]=desc('Weekly counts. This dataset is no longer updated. More text.');assert.deepStrictEqual([f,g],[['new description note “This dataset is no longer updated.”'],['d001-aaaa']]);assert(/In the description/.test(l)&&/no longer updated/.test(l));
+ for(const t of['Weekly counts.','Archived data are here: https://example.org','An archive of weekly trends.'])assert.deepStrictEqual(desc(t).slice(0,2),[[],[]],t)});
+test('notes: saved description words are not flagged again',()=>{const l=rated(),t='This dataset is no longer updated.';NOTES['aaaa-0001']={words:[t],where:'description, about something else',end:null};try{assert.deepStrictEqual(W.findNotes(l,good,{'aaaa-0001':t}).map(f=>f.kind),['data after end date']);assert.strictEqual(build([item('aaaa-0001','Counts','Weekly',900,t)],NOW)[0].s,'dark')}finally{delete NOTES['aaaa-0001']}});
 test('notes: a full run saves the list, the flag and the check date, and changes no status',()=>{const d=seed(),c=catalog(),with_=t=>Object.fromEntries(c.results.map(x=>[x.resource.id,x.resource.id==='d001-aaaa'?[t]:[]]));
  const run=(t,now)=>{W.run(c,{from:d,out:d,now,cards:t&&with_(t)});return W.readSaved(path.join(d,'saved.js'))},st=s=>s.rows.map(r=>r[7]).join(),file=path.join(d,'data/to-review.md');
  const a=run('Weekly tool',NOW);assert.deepStrictEqual([a.cards,a.flagged],['2026-12-23',[]]);assert(/Nothing to review/.test(fs.readFileSync(file,'utf8')));
@@ -43,5 +55,5 @@ test('notes: a full run saves the list, the flag and the check date, and changes
  /* Pages unreadable the next week: old date, flags and list are kept. */
  const e=run(null,NOW+7*DAY);assert.deepStrictEqual([e.on,e.cards,e.flagged],['2026-12-30','2026-12-23',['d001-aaaa']]);assert.strictEqual(fs.readFileSync(file,'utf8'),list)});
 
-test('the backup copy in this folder is complete and readable by the site',()=>{const s=W.readSaved(path.join(__dirname,'..','saved.js'));assert.strictEqual(s.rows.length,s.total);assert(s.total>=800);assert(s.rows.every(r=>/^\w{4}-\w{4}$/.test(r[0])&&r[1]&&/^\d{4}-\d\d-\d\d$/.test(r[3])&&['ok','late','dark','closed','none'].includes(r[7])))});
+test('the backup copy in this folder is complete and readable by the site',()=>{const s=W.readSaved(path.join(__dirname,'..','saved.js'));assert.strictEqual(s.rows.length,s.total);assert(s.total>=800);assert(s.rows.every(r=>r[4]>=r[3]),'a label is earlier than its data date');assert(s.rows.every(r=>/^\w{4}-\w{4}$/.test(r[0])&&r[1]&&/^\d{4}-\d\d-\d\d$/.test(r[3])&&['ok','late','dark','closed','none'].includes(r[7])))});
 console.log(n+' tests passed');

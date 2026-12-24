@@ -1,15 +1,15 @@
 /* Weekly refresh. Downloads CDC's catalog, updates the backup copy (saved.js)
-   and adds every dataset's status to data/history.csv. Also reads the "Featured
-   Content" cards on each scheduled dataset's page and lists possible closing notes
-   in data/to-review.md. Those are for a person to check: they never change a status.
+   and adds every dataset's status to data/history.csv. Also reads each
+   scheduled dataset's description and the "Featured Content" cards on its page, and
+   lists possible closing notes in data/to-review.md. Those are for a person to check: they never change a status.
 
      node scripts/weekly.js              update this folder
      node scripts/weekly.js --out DIR    write to another folder instead (a trial run)
 
    If the download fails or looks incomplete, nothing is changed and the run fails. */
-const fs=require('fs'),path=require('path'),{build,enough}=require('../rules.js'),{NOTES}=require('../notes.js');
+const fs=require('fs'),path=require('path'),{build,enough,strip}=require('../rules.js'),{NOTES}=require('../notes.js');
 const API='https://api.us.socrata.com/api/catalog/v1?domains=data.cdc.gov&only=dataset&limit=5000';
-const HEADER='date,id,status,last_new_data\n',NAMES={ok:'current',late:'overdue',dark:'stalled',closed:'closed',none:'no schedule'};
+const HEADER='date,id,status,data_last_changed\n',NAMES={ok:'current',late:'overdue',dark:'stalled',closed:'closed',none:'no schedule'};
 
 async function download(tries=3){for(let i=1;;i++)try{
   const r=await fetch(API,{signal:AbortSignal.timeout(90000)});if(!r.ok)throw Error('CDC answered '+r.status);return await r.json()}
@@ -26,17 +26,20 @@ async function readCards(ids,get=fetch){const cards={},queue=[...ids];let ok=tru
 
 /* What a person should look at. Loose on purpose: a false alarm costs a minute, a missed note stays wrong. */
 const ENDING=/no longer|not be(ing)? updated|discontinu|archiv|retired|replaced|paused|sunset|ceased|stopped|suspended|has ended|ended on|final (update|version|release)|last update[ds]? (on|as of|was)/i;
-function findNotes(all,cards){const out=[],add=(a,kind,text)=>out.push({id:a.id,n:a.n,kind,text});
+/* Sentences in a description that may say the dataset ended. Links to older archived data are common and say nothing about this one. */
+const sentences=t=>(strip(t).replace(/archived data (are|is) (available )?here|an archive of/ig,'').match(/.+?[.!?](?=\s|$)|.+$/g)||[]).map(s=>s.trim()).filter(s=>ENDING.test(s));
+function findNotes(all,cards,text={}){const out=[],add=(a,kind,text)=>out.push({id:a.id,n:a.n,kind,text});
  for(const a of all){if(a.s==='none')continue;const n=NOTES[a.id],mine=cards?.[a.id]||[];
   if(n?.closes){
    if(a.d>(n.through||n.end))add(a,'data after end date',`CDC's note gives ${n.end} as the end date, but the data changed on ${a.d}.`);
    if(cards&&!n.words.every(w=>mine.some(t=>t.includes(w))))add(a,'note gone',`CDC's page no longer shows: “${n.words.join(' … ')}”`)}
   else if(a.s==='closed'){if(!n&&!a.r)add(a,'no words saved',`Closed by the rules (${a.w}) but notes.js has no exact words from CDC.`)}
-  if(a.s!=='closed')mine.filter(t=>ENDING.test(t)&&!n?.words.some(w=>t.includes(w))).forEach(t=>add(a,'new note',`“${t}”`))}
+  if(a.s!=='closed')mine.filter(t=>ENDING.test(t)&&!n?.words.some(w=>t.includes(w))).forEach(t=>add(a,'new note',`“${t}”`));
+  if(a.s!=='closed')sentences(text[a.id]).filter(t=>!n?.words.some(w=>t.includes(w))).forEach(t=>add(a,'new description note',`“${t.length>400?t.slice(0,400)+'…':t}”`))}
  return out}
-const TITLES={'new note':'New: may say the dataset ended','data after end date':'Has an end date, but data arrived later','note gone':'Closing note no longer on CDC\'s page','no words saved':'Closed, but CDC\'s words are not saved yet'};
+const TITLES={'new note':'New: may say the dataset ended','new description note':'In the description: may say the dataset ended','data after end date':'Has an end date, but data arrived later','note gone':'Closing note no longer on CDC\'s page','no words saved':'Closed, but CDC\'s words are not saved yet'};
 function reviewList(on,found,cardsOn){const safe=s=>s.replace(/([\\`*_[\]<>|#])/g,'\\$1');
- return`# Closing notes to review\n\nWritten by scripts/weekly.js on ${on}. Nothing here has changed a status. Page cards last read in full on ${cardsOn}.\n`+(found.length?Object.keys(TITLES).filter(k=>found.some(f=>f.kind===k)).map(k=>`\n## ${TITLES[k]}\n\n`+found.filter(f=>f.kind===k).map(f=>`- [ ] [${safe(f.n)}](https://data.cdc.gov/d/${f.id}) \`${f.id}\`: ${safe(f.text)}\n`).join('')).join(''):'\nNothing to review.\n')+'\nIf a dataset has ended, add CDC\'s words and end date to notes.js with `"closes": true`.\n'}
+ return`# Closing notes to review\n\nWritten by scripts/weekly.js on ${on}. Nothing here has changed a status. Page cards last read in full on ${cardsOn}.\n`+(found.length?Object.keys(TITLES).filter(k=>found.some(f=>f.kind===k)).map(k=>`\n## ${TITLES[k]}\n\n`+found.filter(f=>f.kind===k).map(f=>`- [ ] [${safe(f.n)}](https://data.cdc.gov/d/${f.id}) \`${f.id}\`: ${safe(f.text)}\n`).join('')).join(''):'\nNothing to review.\n')+'\nIf a dataset has ended, add CDC\'s words and end date to notes.js. For words on a page card, include `"closes": true`. For words in a description, use `"where": "description"` without it. If the words are about something else, save them with `"where": "description, about something else"` and they won\'t be listed again.\n'}
 
 function readSaved(file){return JSON.parse(fs.readFileSync(file,'utf8').replace(/^[^{]*/,'').replace(/;\s*$/,''))}
 
@@ -45,7 +48,7 @@ function verify(catalog,last){const R=catalog?.results;
  if(!Array.isArray(R))throw Error('The download is not a catalog.');
  if(R.length<catalog.resultSetSize)throw Error(`Only ${R.length} of ${catalog.resultSetSize} datasets arrived.`);
  if(new Set(R.map(x=>x.resource?.id)).size!==R.length)throw Error('Some dataset IDs are missing or repeated.');
- if(R.some(x=>!/^\d{4}-\d\d-\d\d/.test(x.resource.data_updated_at||'')))throw Error('Some datasets have no date for their last new data.');
+ if(R.some(x=>!/^\d{4}-\d\d-\d\d/.test(x.resource.data_updated_at||'')))throw Error('Some datasets have no date for their last data change.');
  if(!enough(R.length,last.total))throw Error(`Only ${R.length} datasets, against ${last.total} last time.`)}
 
 function make(catalog,last,now,cards){verify(catalog,last);
@@ -55,7 +58,7 @@ function make(catalog,last,now,cards){verify(catalog,last);
  if(!enough(have,had))throw Error(`Only ${have} datasets have a schedule, against ${had} last time.`);
  all.sort((a,b)=>a.id<b.id?-1:1);
  /* If the pages couldn't all be read, keep the last date and flags rather than claim a check that didn't finish. */
- const found=findNotes(all,cards),cardsOn=cards?on:last.cards||last.on,flagged=cards?[...new Set(found.filter(f=>f.kind==='new note').map(f=>f.id))]:last.flagged||[];
+ const text=Object.fromEntries(catalog.results.map(x=>[x.resource.id,x.resource.description])),found=findNotes(all,cards,text),cardsOn=cards?on:last.cards||last.on,flagged=[...new Set([...(cards?[]:last.flagged||[]),...found.filter(f=>f.kind.startsWith('new')).map(f=>f.id)])];
  const rows=all.map(a=>JSON.stringify(a.s==='none'?[a.id,a.n,null,a.d,a.m,a.v,'','none']:[a.id,a.n,a.p,a.d,a.m,a.v,a.topic,a.s,...(a.s==='closed'?[a.w,...(a.r?[a.r]:[])]:[])]));
  return{on,all,found,review:reviewList(on,found,cardsOn),saved:`/* Backup copy of CDC's catalog, written by scripts/weekly.js. Don't edit by hand. */\nvar SAVED={"on":"${on}","cards":"${cardsOn}","flagged":${JSON.stringify(flagged)},"total":${all.length},"rows":[\n${rows.join(',\n')}\n]};\n`,
   history:all.map(a=>`${on},${a.id},${NAMES[a.s]},${a.d}\n`).join('')}}
@@ -80,7 +83,7 @@ async function main(){const root=path.join(__dirname,'..'),i=process.argv.indexO
  console.log(`Saved ${m.all.length} datasets for ${m.on}:`,JSON.stringify(n));
  /* "::warning::" makes GitHub show the line at the top of the run. */
  const warn=t=>console.log((process.env.GITHUB_ACTIONS?'::warning::':'To review: ')+t);
- if(!cards)warn('Some CDC pages could not be read, so closing notes were not checked this time.');
+ if(!cards)warn('Some CDC pages could not be read, so closing notes on page cards were not checked this time.');
  m.found.forEach(f=>warn(`${f.id} ${TITLES[f.kind]}. ${f.text}`))}
 
 module.exports={run,verify,make,findNotes,readCards,addHistory,readSaved};
