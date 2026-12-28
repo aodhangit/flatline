@@ -1,6 +1,6 @@
 # Closing notes to review
 
-Written by scripts/weekly.js on 2026-12-24. Nothing here has changed a status. Page cards last read in full on 2026-12-24.
+Written by scripts/weekly.js on 2026-12-28. Nothing here has changed a status. Page cards last read in full on 2026-12-28.
 
 ## In the description: may say the dataset ended
 
