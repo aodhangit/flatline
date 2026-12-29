@@ -52,6 +52,12 @@ def saved_words(path):
     return {i: json.loads(words) for i, words in found}
 
 
+def finished_titles(path):
+    """Datasets the author marked as covering a finished period: {id: the title words that must still be there}."""
+    found = re.findall(r"'(\w{4}-\w{4})':\{\"words\": (\[.*?\]), \"where\": \"title\", \"end\": null, \"finished\": true\}", open(path, encoding="utf-8").read())
+    return {i: json.loads(words) for i, words in found}
+
+
 def last_year_covered(name):
     spans = re.findall(r"(?<!\d)(?:19|20)\d\d\s*[-\u2013\u2500]\s*((?:19|20)\d\d)(?!\d)", name)
     if spans: return int(spans[-1])
@@ -69,7 +75,7 @@ def closing_notes(path):
     return ends, gone
 
 
-def judge(results, today, ends={}, said={}):
+def judge(results, today, ends={}, said={}, over={}):
     rows = {}
     for item in results:
         res = item["resource"]
@@ -85,6 +91,7 @@ def judge(results, today, ends={}, said={}):
         if s is None: r["status"] = "none"; continue
         if s == "finished" or re.search(r"\barchived?\b", r["name"], re.I): r["status"], r["why"] = "closed", "marked finished"; continue
         if i in ends and r["data"] <= ends[i]: r["status"], r["why"] = "closed", "note on CDC's page"; continue
+        if i in over and all(w in r["name"] for w in over[i]): r["status"], r["why"] = "closed", "finished period, author's decision"; continue
         late = r["age"] - s - GRACE
         if late <= 0: r["status"] = "ok"; continue
         group = newest[same_name_key(r["name"])]
@@ -114,7 +121,7 @@ def main():
     notes = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "notes.js")
     ends, gone = closing_notes(notes)
     print("closing notes confirmed on CDC's pages:", len(ends), "| no longer there:", gone or "none")
-    mine, site = judge(catalog["results"], today, ends, saved_words(notes)), read_site(a.site)
+    mine, site = judge(catalog["results"], today, ends, saved_words(notes), finished_titles(notes)), read_site(a.site)
     count = lambda s: dict(collections.Counter(s))
     print("mine:", len(mine), count(r["status"] for r in mine.values())); print("site:", len(site), count(r["s"] for r in site.values()))
     dark = [r for r in mine.values() if r["status"] == "dark"]

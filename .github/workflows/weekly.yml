@@ -19,11 +19,14 @@ jobs:
         run: node tests/test.js
       - name: Download CDC's catalog and update the files
         run: node scripts/weekly.js
+      # Not essential: if this fails, the older dates stay and the site shows "or later".
+      - name: Read the newest date inside tables that changed
+        run: node scripts/dates.js || echo "::warning::The newest dates were not refreshed this time."
       - name: Save the changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add saved.js data/history.csv data/to-review.md
+          git add saved.js dates.js data/history.csv data/to-review.md
           git diff --cached --quiet || git commit -m "Weekly refresh $(date -u +%F)"
           git push
       # GitHub doesn't rebuild the site after a workflow's own commit, so ask for it.

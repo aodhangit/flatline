@@ -7,7 +7,9 @@
    where   where on CDC's listing it appears
    end     the end date those words give, or null if they give none
    closes  true: approved by the author, and it makes the dataset Closed, unless data arrived after the end date.
-           Without it, the entry is evidence for a dataset that rules.js closes. Words from a description also
+   finished  true: the author decided on December 29, 2026 that this dataset covers a finished period. It is Closed
+           even while on schedule, as long as CDC's title still has these words.
+           Without either, the entry is evidence for a dataset that rules.js closes. Words from a description also
            do the closing: rules.js looks for these exact words there, and for no others. */
 (function(){
 /* through: the last data change the author accepted, for a dataset whose data changed just after its end date.
@@ -35,6 +37,7 @@ const NOTES={
  '82ci-krud':{"words": ["After May 3, 2024, this dataset will no longer be updated"], "where": "description", "end": "2024-05-03"},
  '8396-v7yb':{"words": ["Although these data will continue to be publicly available, this dataset has not been updated since October 20, 2022."], "where": "description", "end": "2022-10-20"},
  '9t9r-e5a3':{"words": ["After May 3, 2024, this dataset will no longer be updated"], "where": "description", "end": "2024-05-03"},
+ '9cpv-whbv':{"words": ["Weekly counts of deaths from all causes by jurisdiction, 2015-2019"], "where": "title", "end": null, "finished": true},
  'a92y-5zud':{"words": ["(Archived)"], "where": "title", "end": null},
  'aemt-mg7g':{"words": ["After November 1, 2024, this dataset will no longer be updated"], "where": "description", "end": "2024-11-01"},
  'akn2-qxic':{"words": ["After May 3, 2024, this dataset will no longer be updated"], "where": "description", "end": "2024-05-03"},

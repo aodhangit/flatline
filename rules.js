@@ -31,6 +31,8 @@ const saysEnded=a=>{const n=NOTES[a.id];return!!(n&&n.where==='description'&&n.w
 const ENDING=/no longer (be |being )?updated|(is|was|are|were) archived|archived on|discontinued|no new data/i;
 /* An approved closing note counts only if no data arrived after the end date it gives. */
 const ended=(id,d)=>{const n=NOTES[id];return!!(n&&n.closes&&d<=(n.through||n.end))};
+/* The author decided this dataset covers a finished period. It counts only while CDC's title still says so. */
+const finished=a=>{const n=NOTES[a.id];return!!(n&&n.finished&&n.words.every(w=>a.n.includes(w)))};
 
 function build(results,now){const newest={};
  const all=results.filter(x=>x.resource.data_updated_at).map(x=>{const r=x.resource,m=x.classification.domain_metadata||[],g=k=>((m.find(a=>a.key===k)||{}).value||'').trim();
@@ -42,6 +44,7 @@ function build(results,now){const newest={};
   const close=(w,r)=>{a.s='closed';a.w=w;a.r=r};
   if(a.p===0||/archived?\b/i.test(a.n))close('CDC marks this dataset as finished.');
   else if(ended(a.id,a.d))close("CDC says on the dataset's page that it is no longer updated.");
+  else if(finished(a))close('It covers a fixed period that has passed.');
   else if(a.s==='ok');
   else if(nw!==a)close('A newer version with the same name exists.',nw.id);
   else if(saysEnded(a))close('CDC says in the description that it ended.');

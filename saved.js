@@ -267,7 +267,7 @@ var SAVED={"on":"2026-12-28","cards":"2026-12-28","flagged":["5c6r-xi2t","gvsb-y
 ["9axm-gjt8","NNDSS - TABLE 1J. Dengue virus infections, Dengue to Severe dengue",null,"2022-01-12","2026-09-08",79,"","none"],
 ["9b5z-wnve","COVID-19 Vaccines Up to Date Status",1,"2023-10-13","2026-12-14",841,"Vaccines","closed","CDC says on the dataset's page that it is no longer updated."],
 ["9bhg-hcku","Provisional COVID-19 Deaths by Sex and Age",null,"2023-09-27","2026-12-14",7700,"","none"],
-["9cpv-whbv","Weekly counts of deaths from all causes by jurisdiction, 2015-2019",1460,"2024-09-23","2026-12-14",369,"Births & deaths","ok"],
+["9cpv-whbv","Weekly counts of deaths from all causes by jurisdiction, 2015-2019",1460,"2024-09-23","2026-12-14",369,"Births & deaths","closed","It covers a fixed period that has passed."],
 ["9d9z-vf8f","NNDSS - TABLE 1K. Ehrlichiosis and Anaplasmosis, Anaplasma phagocytophilum infection to Ehrlichia chaffeensis infection",null,"2022-01-12","2026-09-10",61,"","none"],
 ["9dzk-mvmi","Monthly Provisional Counts of Deaths by Select Causes, 2020-2023",null,"2023-09-27","2026-12-14",2053,"","none"],
 ["9g7x-sfq4","NNDSS - Table III. Tuberculosis",null,"2018-01-26","2026-09-10",66,"","none"],
