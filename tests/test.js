@@ -68,4 +68,30 @@ test('one day is written "1 day" everywhere the page shows an age',()=>{const pa
  assert.deepStrictEqual([0,1,2,1234].map(days),['0 days','1 day','2 days','1,234 days']);assert.deepStrictEqual([1,2,59,60,800].map(span),['1 day','2 days','59 days','2 months','2.2 years']);
  assert(!/\} days/.test(page),'an age is written without days()')});
 test('the backup copy in this folder is complete and readable by the site',()=>{const s=W.readSaved(path.join(__dirname,'..','saved.js'));assert.strictEqual(s.rows.length,s.total);assert(s.total>=800);assert(s.rows.every(r=>r[4]>=r[3]),'a label is earlier than its data date');assert(s.rows.every(r=>/^\w{4}-\w{4}$/.test(r[0])&&r[1]&&/^\d{4}-\d\d-\d\d$/.test(r[3])&&['ok','late','dark','closed','none'].includes(r[7])))});
+/* Checker: pasted text. */
+const C=require('../checker.js'),KNOWN=new Set(['unsk-b7fc','5xkq-dg7x','8pt5-q6wp']),has=x=>KNOWN.has(x),ids=t=>C.read(t,has).ids,failed=t=>C.read(t,has).unread.length;
+const PAGE=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+test('split links: rejoined wherever the line breaks',()=>{const u='https://data.cdc.gov/Vaccinations/COVID-19-Vaccinations-in-the-US/unsk-b7fc';
+ for(const br of['\n','\r\n','\n   ','\n> ','\n\n'])for(let i='https://'.length+1;i<u.length;i++){const r=C.read('1. CDC. '+u.slice(0,i)+br+u.slice(i)+' Accessed May 2.',has);assert.deepStrictEqual([r.ids,r.unread],[['unsk-b7fc'],[]],JSON.stringify(u.slice(0,i)+br))}});
+test('split links: several breaks, and hyphens added or lost at the break',()=>{for(const t of['https://data.cdc.gov/Vaccin\nations/COVID-19/un\nsk-b7\nfc.','https://data.cdc.gov/d/un-\nsk-b7fc','https://data.cdc.gov/d/unsk\nb7fc','https://data.cdc.gov/d/unsk- b7fc','(https://data.cdc.gov/d/unsk-\nb7fc)','https://data.cdc.gov/resource/unsk-\nb7fc.json'])assert.deepStrictEqual([ids(t),failed(t)],[['unsk-b7fc'],0],t)});
+test('split links: accepted only if the ID is in the catalog, otherwise reported',()=>{for(const t of['https://data.cdc.gov/d/zzz2-\nzz3z','https://data.cdc.gov/d/unsk-\nCDC. Another report.','https://data.cdc.gov/Vaccinations/COVID-19-Vac','https://data.cdc.gov/d/unsk-b7'])assert.deepStrictEqual([ids(t),failed(t)],[[],1],t)});
+test('split links: one that fails does not hide or borrow the next reference',()=>{
+ for(const next of['2. CDC. https://data.cdc.gov/d/5xkq-dg7x','https://data.cdc.gov/d/5xkq-dg7x','2. NORS. 5xkq-dg7x'])assert.deepStrictEqual([ids('1. https://data.cdc.gov/Health/Some-\n'+next),failed('1. https://data.cdc.gov/Health/Some-\n'+next)],[['5xkq-dg7x'],1],next);
+ assert.deepStrictEqual(ids('https://data.cdc.gov/d/zzz2-zz3z\n5xkq-dg7x'),['zzz2-zz3z','5xkq-dg7x'])});
+test('links: ordinary ones still work, and other pages are not called failed datasets',()=>{
+ for(const t of['unsk-b7fc','https://data.cdc.gov/d/UNSK-B7FC','https://data.cdc.gov/Vaccinations/x/unsk-b7fc/about_data','https://data.cdc.gov%2Fd%2Funsk-b7fc','https://web.archive.org/web/2023/https://data.cdc.gov/d/unsk-b7fc','[a](https://data.cdc.gov/d/unsk-b7fc)'])assert.deepStrictEqual([ids(t),failed(t)],[['unsk-b7fc'],0],t);
+ for(const t of['See data.cdc.gov.','https://data.cdc.gov/','https://data.cdc.gov/browse?q=flu','data.cdc.gov, 2024','https://www.cdc.gov/flu/abcd-1234','pages 2019-2020 and ISSN 1234-567x'])assert.deepStrictEqual([ids(t),failed(t)],[[],0],t)});
+test('summary: a count of each status',()=>{const l=['ok','dark','late','missing','none','dark','closed'].map(s=>({s}));
+ assert.strictEqual(C.summary(l),'6 CDC datasets found: 2 stalled, 1 overdue, 1 closed, 1 with no regular schedule, 1 current. 1 ID not found.');
+ assert.strictEqual(C.summary([{s:'ok'},{s:'missing'},{s:'missing'}],1),'1 CDC dataset found: 1 current. 2 IDs not found. 1 dataset link could not be read.');
+ assert.strictEqual(C.summary([],2),'No CDC datasets found. 2 dataset links could not be read.');
+ assert(PAGE.includes("This checks the datasets, not the report's claims. An older dataset can still be right for a past period. References without a data.cdc.gov link or ID were not checked."))});
+test('list: problems first, pasted order kept within a status',()=>assert.deepStrictEqual(C.arrange([['a','ok'],['b','none'],['c','missing'],['d','closed'],['e','late'],['f','dark'],['g','dark']].map(([id,s])=>({id,s}))).map(a=>a.id).join(''),'fgedcba'));
+test('page: new line under the title, and a sample report of five real datasets',()=>{
+ assert(PAGE.includes('<p class="sub">Paste a link, a reference list or a whole report to see which CDC datasets are still being updated.</p>'));assert(!PAGE.includes('A reference list</button>'));
+ const eg=PAGE.match(/data-eg="([^"]*)">A sample report<\/button>/)[1].replace(/&#10;/g,'\n'),rows=new Map(W.readSaved(path.join(__dirname,'..','saved.js')).rows.map(r=>[r[0],r[7]])),r=C.read(eg,x=>rows.has(x));
+ assert(/made up/.test(eg));assert.deepStrictEqual([r.ids.length,r.unread.length],[5,0]);
+ /* The weekly job runs these tests, and statuses change over time, so these two only warn. */
+ if(!r.ids.every(x=>rows.has(x)))console.log('note: a dataset in the sample report has left the catalog');
+ if(new Set(r.ids.map(x=>rows.get(x))).size<5)console.log('note: the sample report no longer shows five different statuses')});
 console.log(n+' tests passed');

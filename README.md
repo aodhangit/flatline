@@ -43,6 +43,7 @@ Download this folder and open `index.html` in a browser. There is nothing to ins
 For anyone changing it (needs [Node](https://nodejs.org) and Python 3):
 
 - `rules.js` holds the status rules. The site and the weekly job both use it.
+- `checker.js` reads pasted text: it finds dataset IDs, repairs links split across lines, and counts and orders the results.
 - `notes.js` holds CDC's exact words and end date for each closed dataset.
 - `node tests/test.js` runs the tests.
 - `node scripts/weekly.js` refreshes the backup copy (`saved.js`) and adds each dataset's status to `data/history.csv`. It also lists possible new closing notes, from page cards and descriptions, in `data/to-review.md` for a person to check, and never changes a status because of them. On GitHub, this runs every Monday.
