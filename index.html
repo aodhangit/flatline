@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light">
 <title>Flatline: Is your CDC data still up to date?</title>
-<meta name="claude:search" content="A lookup tool that tells researchers, students and reporters whether a CDC public dataset is still being updated. Paste a link, a dataset ID or a whole reference list, or search by topic, and get a status report with a citation to copy. Below are a searchable directory, findings and methods. A data freshness checker for public health.">
+<meta name="claude:search" content="A lookup tool that tells researchers, students and reporters whether a CDC public dataset is still being updated. Paste a link, a dataset ID or a whole reference list, or search by topic, and get a status report with a citation and link to copy. Below are a searchable directory with a CSV download, findings and methods. A data freshness checker for public health.">
 <meta name="description" content="Check when a CDC dataset's data last changed. Paste a data.cdc.gov link or search by topic. An independent project, not affiliated with CDC.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flatline">
+<meta property="og:title" content="Flatline: Is your CDC data still up to date?">
+<meta property="og:description" content="See when a CDC dataset's data last changed. Paste a data.cdc.gov link or search by topic. Independent project, not affiliated with CDC.">
+<meta property="og:url" content="https://aodhangit.github.io/flatline/">
+<meta property="og:image" content="https://aodhangit.github.io/flatline/link-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Flatline. Is your CDC data still up to date? White text on navy above a row of blue, yellow and red bars.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2a4d'/%3E%3Cpath d='M10 7h13v4h-8v4h7v4h-7v6h-5z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <style>@layer base{
@@ -42,7 +52,7 @@ header.hero{background:var(--bar);border:0;padding-block:72px 0;color:#fff;overf
 .tools input,.tools select{height:50px;border-radius:8px;border-color:#c3cfdf}.chips{gap:4px 28px}.hd{border-top:0;border-color:var(--line);color:var(--soft);font-size:15px;padding-inline:12px}.row{padding:15px 12px}.row:hover{background:var(--fill)}.row:hover strong{text-decoration:none;color:var(--navy)}
 .duo>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px}.duo{gap:24px;margin-top:32px}.epi button{border-radius:2px;background:#8fb6e0}.epi button.v{background:#1d4c86;outline:0}.leg i{background:#8fb6e0;border-radius:2px}.leg i.v{background:#1d4c86;outline:0}.epi{border-color:#b9c5d6}
 table,th{border-color:var(--line)}th{color:var(--soft);font-size:15px}
-footer.wrap{max-width:none;background:var(--bar);color:#c3d3e8;padding:34px max(24px,calc(50vw - 526px)) 44px}footer button{color:#fff}
+footer.wrap{max-width:none;background:var(--bar);color:#c3d3e8;padding:34px max(24px,calc(50vw - 526px)) 44px}footer button,footer a{color:#fff}.foot{display:flex;flex-wrap:wrap;gap:0 24px}.foot a{padding-block:9px}
 dialog{border-radius:14px}dialog .rep{border:0!important;padding:32px}
 @media(max-width:620px){header.hero{padding-top:44px}.hero h1{margin-inline:0}.ridge{gap:1px;height:110px}.sec{padding-block:52px}.duo>div{padding:20px}.rep{padding:20px}}
 @media(max-width:860px){.row>.s small.k{display:none}.row>.s{align-self:end}}
@@ -78,15 +88,15 @@ h1{font-size:clamp(34px,5.4vw,54px);text-align:center}.sub{margin:16px auto 28px
 .sec{padding-block:48px;border-bottom:1px solid var(--line)}.sec>p{margin-top:10px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-block:20px 12px}.tools input,.tools select{height:44px;border:1px solid var(--soft);background:var(--bg);padding-inline:12px;border-radius:3px;font-size:16px}.tools input{flex:1 1 240px}.tools select{max-width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:4px 24px;border-bottom:1px solid var(--line)}.chips button{min-height:44px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--soft)}.chips button[aria-pressed=true]{border-color:var(--navy);color:var(--ink);font-weight:600}
-.count{font-size:15px;color:var(--soft);margin-block:14px 8px}
+.count{font-size:15px;color:var(--soft);margin-block:14px 8px}.cnt{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;margin-block:12px}.cnt .count{margin:0}
 .row,.hd{display:grid;grid-template-columns:minmax(0,1fr) 125px 125px 90px 90px;gap:2px 18px;width:100%;text-align:left;font-size:16px;line-height:1.4}.hd{border-block:1px solid var(--ink);padding-block:8px;font-weight:600}
 .row{background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0;align-items:start;font-variant-numeric:tabular-nums}.row strong{font-weight:600;display:block;overflow-wrap:anywhere}.row:hover strong{text-decoration:underline;text-underline-offset:3px}.row small{font-size:15px;color:var(--soft)}.row small.k{display:none}
 @media(max-width:860px){.hd{display:none}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row>span:first-child{grid-column:1/-1}.row small.k{display:block}.sec{padding-block:36px}}
 }</style>
 <main class="wrap">
-<section class="sec" id="browse"><h2>Browse datasets</h2><p>Datasets on data.cdc.gov with a regular update schedule. Select one for a full report.</p>
+<section class="sec" id="browse"><h2>Browse datasets</h2><p id="scope"></p>
  <div class="tools"><input id="q" type="search" placeholder="Search by name or topic" aria-label="Search datasets"><select id="topic" aria-label="Topic"><option value="">All topics</option></select><select id="sort" aria-label="Sort by"><option value="views">Most viewed</option><option value="over">Longest past the limit</option><option value="recent">Newest data</option><option value="name">Name</option></select></div>
- <div class="chips" id="chips" role="group" aria-label="Status"></div><p class="count" id="count" aria-live="polite"></p>
+ <div class="chips" id="chips" role="group" aria-label="Status"></div><div class="cnt"><p class="count" id="count" aria-live="polite"></p><button class="btn" id="csv">Download list (CSV)</button></div>
  <div class="hd"><span>Dataset</span><span>Schedule</span><span>Data last changed</span><span>Days since</span><span>Status</span></div><div id="rows"></div><button class="btn" id="more" style="margin-top:20px" hidden>Show more</button></section>
 <style>@layer base{
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px 60px;margin-top:28px}.duo h3{margin-bottom:14px}
@@ -109,7 +119,7 @@ dialog{border:0;padding:0;width:min(680px,calc(100vw - 24px));background:var(--b
  <p>The 30-day allowance follows a <a href="https://doi.org/10.7326/ANNALS-25-04022">2026 audit in <i>Annals of Internal Medicine</i></a>. For federal data that was removed or altered, see <a href="https://dataindex.us/terminations-tracker">dataindex.us</a>.</p></div>
  <div><h3>Limitations</h3><ul><li>A data change can be a correction rather than new data. The catalog does not say which.</li><li>The catalog does not say why a dataset stopped. Many date from the COVID-19 emergency and may have ended on purpose.</li><li>Status describes timing, not the accuracy of the data.</li><li id="unsched"></li><li>Seasonal datasets can appear overdue between seasons.</li><li>Data published elsewhere on cdc.gov is not covered.</li></ul></div></div></section>
 </main>
-<footer class="wrap"><p>By Aodhan Kawakyu-O'Connor, Brandeis University. Independent project, not affiliated with CDC.</p><p role="status"><span id="status">Loading CDC's catalog…</span> <button id="refresh" style="background:none;border:0;padding:6px;text-decoration:underline" hidden>Refresh</button></p></footer>
+<footer class="wrap"><p>By Aodhan Kawakyu-O'Connor, Brandeis University. Independent project, not affiliated with CDC.</p><p class="foot"><a href="https://github.com/aodhangit/flatline">Code on GitHub</a><a href="https://github.com/aodhangit/flatline/issues/new?title=Mistake%3A%20">Report a mistake</a></p><p role="status"><span id="status">Loading CDC's catalog…</span> <button id="refresh" style="background:none;border:0;padding:6px;text-decoration:underline" hidden>Refresh</button></p></footer>
 <dialog id="dlg" aria-labelledby="dt"><div id="dbody"></div></dialog>
 <script src="notes.js"></script><script src="rules.js"></script>
 <script src="saved.js"></script>
@@ -117,17 +127,19 @@ dialog{border:0;padding:0;width:min(680px,calc(100vw - 24px));background:var(--b
 {
 const $=i=>document.getElementById(i),{GRACE,enough,judge,build}=Rules;
 const API='https://api.us.socrata.com/api/catalog/v1?domains=data.cdc.gov&only=dataset&limit=5000',KEY='flatline-v7';
+const SITE='https://aodhangit.github.io/flatline/'; /* Copied links always open the public site. */
 const SAVED_ON=SAVED.on,SAVED_TOTAL=SAVED.total,DAY=864e5;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const date=d=>new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
 const num=n=>Number(n).toLocaleString('en-US');
 
 const every=p=>({0:'Finished',1:'Daily',7:'Weekly',14:'Every 2 weeks',28:'Every 4 weeks',31:'Monthly',62:'Every 2 months',93:'Quarterly',186:'Twice a year',365:'Yearly',730:'Every 2 years',1460:'Every 4 years'})[p]||'Every '+p+' days';
-const span=d=>d<60?d+' days':d<730?Math.round(d/30.4)+' months':(d/365).toFixed(1)+' years';
+const days=n=>num(n)+(n===1?' day':' days');
+const span=d=>d<60?days(d):d<730?Math.round(d/30.4)+' months':(d/365).toFixed(1)+' years';
 /* The backup copy in saved.js, rated as of the day it was saved. */
 function savedCopy(){const now=Date.parse(SAVED_ON);return SAVED.rows.map(([id,n,p,d,m,v,topic,s,w,r])=>{const a={id,n,p,d,m,v,topic};if(s==='none')return{id,n,d,m,v,s};judge(a,now);if(s==='closed')Object.assign(a,{s,w,r});return a})}
 
-let data=[],cat=new Map(),asked=null,state={q:'',topic:'',sort:'views',st:'',max:10};
+let data=[],cat=new Map(),asked=null,checkedOn=SAVED.on,state={q:'',topic:'',sort:'views',st:'',max:10};
 const LABEL={dark:'Stalled',late:'Overdue',ok:'Current',closed:'Closed'};
 const of=s=>data.filter(a=>a.s===s);
 
@@ -143,20 +155,26 @@ function show(list,total,closed,rest){data=list;cat=new Map([...list,...rest].ma
  $('leg').innerHTML=`<span><i class="v"></i>Vaccination, ${vx}</span><span><i></i>Other topics, ${dark.length-vx}</span>`;
  $('epi').innerHTML=yy.map(y=>{const l=dark.filter(a=>+a.d.slice(0,4)===y).sort((a,b)=>(b.topic==='Vaccines')-(a.topic==='Vaccines'));return`<div>${l.map(a=>`<button tabindex="-1" class="${a.topic==='Vaccines'?'v':''}" data-id="${esc(a.id)}" aria-label="${esc(a.n)}"></button>`).join('')}<span>${l.length}</span></div>`}).join('');
  $('yrs').innerHTML=yy.map(y=>`<span>${y}</span>`).join('');
+ $('scope').textContent=`Flatline covers all ${num(total)} datasets in CDC's catalog. This list shows the ${num(data.length)} it can give a status. The other ${num(total-data.length)} have no regular update schedule, but you can still look them up in the search box at the top.`;
  $('unsched').textContent=`${num(total-act.length-closed)} catalog datasets list no regular schedule and cannot be rated. Another ${closed} are closed.`;
  $('topic').innerHTML='<option value="">All topics</option>'+names.map(k=>`<option>${esc(k)}</option>`).join('');$('topic').value=state.topic;rows();route();if(asked!==null)check(asked)}
 
-function rows(){const q=state.q.toLowerCase().trim(),base=data.filter(a=>(!state.topic||a.topic===state.topic)&&(!q||(a.n+' '+a.topic+' '+(a.t||'')).toLowerCase().includes(q)));
+/* Everything that matches the search box and topic, before the status filter. */
+const found=()=>{const q=state.q.toLowerCase().trim();return data.filter(a=>(!state.topic||a.topic===state.topic)&&(!q||(a.n+' '+a.topic+' '+(a.t||'')).toLowerCase().includes(q)))};
+const picked=base=>{const by={views:(a,b)=>b.v-a.v,over:(a,b)=>(b.over||0)-(a.over||0),recent:(a,b)=>a.d<b.d?1:-1,name:(a,b)=>a.n.localeCompare(b.n)}[state.sort];return base.filter(a=>!state.st||a.s===state.st).sort(by)};
+/* The Browse list as a spreadsheet file, made here in the page. A name that starts like a formula gets a leading ' so spreadsheets treat it as text. */
+const cell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csv=l=>[['Dataset','Link','Schedule','Data last changed','Status','Date checked'],...l.map(a=>[a.n,'https://data.cdc.gov/d/'+a.id,every(a.p),a.d,LABEL[a.s],checkedOn])].map(r=>r.map(cell).join(',')+'\r\n').join('');
+function rows(){const base=found();
  const have=['dark','late','ok','closed'].filter(s=>of(s).length);
  $('chips').innerHTML=[['','All'],...have.map(s=>[s,LABEL[s]])].map(([s,l])=>`<button data-s="${s}" aria-pressed="${state.st===s}">${l} ${base.filter(a=>!s||a.s===s).length}</button>`).join('');
- const by={views:(a,b)=>b.v-a.v,over:(a,b)=>(b.over||0)-(a.over||0),recent:(a,b)=>a.d<b.d?1:-1,name:(a,b)=>a.n.localeCompare(b.n)}[state.sort];
- const l=base.filter(a=>!state.st||a.s===state.st).sort(by);
+ const l=picked(base);$('csv').disabled=!l.length;
  $('count').textContent=l.length?`Showing ${Math.min(state.max,l.length)} of ${l.length}`:'No datasets match. Try a shorter search, or choose All.';
  $('rows').innerHTML=l.slice(0,state.max).map(a=>`<button class="row" data-id="${esc(a.id)}"><span><strong>${esc(a.n)}</strong><small>${esc(a.topic)}</small></span><span><small class="k">Schedule</small>${every(a.p)}</span><span><small class="k">Data last changed</small>${date(a.d)}</span><span><small class="k">Days since</small>${num(a.age)}</span><span class="s ${a.s}"><small class="k">Status</small>${LABEL[a.s]}</span></button>`).join('');
  $('more').hidden=l.length<=state.max}
 
 /* Time used against the time allowed (one update period + 30 days). */
-const gauge=a=>{if(!a.p||a.s==='closed')return'';const ok=a.p+GRACE,over=a.age-ok;return`<div class="gauge"><div>${over>0?`<i style="width:${Math.max(2,ok/a.age*100)}%"></i><i class="x" style="flex:1"></i>`:`<i style="width:${Math.max(2,a.age/ok*100)}%"></i>`}</div><p>${num(a.age)} days since the data last changed. ${num(ok)} days is the limit for this schedule.</p></div>`};
+const gauge=a=>{if(!a.p||a.s==='closed')return'';const ok=a.p+GRACE,over=a.age-ok;return`<div class="gauge"><div>${over>0?`<i style="width:${Math.max(2,ok/a.age*100)}%"></i><i class="x" style="flex:1"></i>`:`<i style="width:${Math.max(2,a.age/ok*100)}%"></i>`}</div><p>${days(a.age)} since the data last changed. ${days(ok)} is the limit for this schedule.</p></div>`};
 /* Checker. Pasted text is only read here in the page: it is never sent, stored or run, and always escaped before display. */
 const REPLACED={'7mra-9cq9':'rdmq-nq56','83ng-twza':'ysd3-txwj','eudc-n39h':'vncy-2ds7','g57i-yx3r':'agz7-4mvg'}; /* group B in review.md, not yet confirmed by hand */
 const ID=/^[a-z0-9]{4}-[a-z0-9]{4}$/,toks=s=>(s.match(/[a-z0-9-]+/g)||[]).map(x=>x.replace(/^-+|-+$/g,'')).filter(x=>ID.test(x));
@@ -183,7 +201,7 @@ const plain={ok:'The data has changed within the time its schedule allows.',none
 const sayOf=a=>a.s==='late'?`This dataset is ${span(a.over)} past its limit.`:a.s==='dark'?`The data has not changed for ${span(a.age)}. ${why(a)}`:a.s==='closed'?a.w:UNRATED[a.id]||plain[a.s];
 const link=(id,t)=>`<a href="https://data.cdc.gov/d/${esc(id)}">${esc(t)}</a>`;
 function report(a,dlg){const r=REPLACED[a.id],b=r&&cat.get(r);
- return`<div class="rep ${a.s}"><h3${dlg?' id="dt"':''}>${esc(a.n)}</h3><p class="say"><span class="s ${a.s}">${a.s==='none'?'CDC lists no regular schedule':LABEL[a.s]}</span>${esc(sayOf(a))}${a.s==='closed'&&a.r?' '+link(a.r,'Open the newer version'):''}</p>${r?`<p class="say"><b>Possible replacement (not yet confirmed):</b> ${link(r,b?b.n:r)}</p>`:''}${evidence(a)}${gauge(a)}<dl><div><dt>Data last changed</dt><dd>${date(a.d)}</dd></div><div><dt>Published schedule</dt><dd>${a.s==='none'?'None listed':every(a.p)}</dd></div><div><dt>CDC's “Last updated”</dt><dd>${date(a.m)}</dd></div></dl>${dlg&&a.t?`<p class="desc">${esc(a.t)}${a.t.length>=600?'…':''}</p>`:''}<div class="acts"><button class="btn" data-note="${esc(a.id)}">Copy citation</button><a class="btn" href="https://data.cdc.gov/d/${esc(a.id)}">Open on data.cdc.gov</a>${dlg?'<button class="btn" data-x>Close</button>':''}</div></div>`}
+ return`<div class="rep ${a.s}"><h3${dlg?' id="dt"':''}>${esc(a.n)}</h3><p class="say"><span class="s ${a.s}">${a.s==='none'?'CDC lists no regular schedule':LABEL[a.s]}</span>${esc(sayOf(a))}${a.s==='closed'&&a.r?' '+link(a.r,'Open the newer version'):''}</p>${r?`<p class="say"><b>Possible replacement (not yet confirmed):</b> ${link(r,b?b.n:r)}</p>`:''}${evidence(a)}${gauge(a)}<dl><div><dt>Data last changed</dt><dd>${date(a.d)}</dd></div><div><dt>Published schedule</dt><dd>${a.s==='none'?'None listed':every(a.p)}</dd></div><div><dt>CDC's “Last updated”</dt><dd>${date(a.m)}</dd></div></dl>${dlg&&a.t?`<p class="desc">${esc(a.t)}${a.t.length>=600?'…':''}</p>`:''}<div class="acts"><button class="btn" data-note="${esc(a.id)}">Copy citation</button><button class="btn" data-link="${esc(a.id)}">Copy link</button><a class="btn" href="https://data.cdc.gov/d/${esc(a.id)}">Open on data.cdc.gov</a>${dlg?'<button class="btn" data-x>Close</button>':''}</div></div>`}
 const missing=id=>`<div class="rep"><h3>${esc(id)}</h3><p class="say"><span class="s none">Not found</span>This ID is not in ${data.asOf?`our saved copy of CDC's catalog from ${date(SAVED_ON)}`:"CDC's dataset catalog"}. Check the ID. Charts, maps and filtered views are not covered.</p></div>`;
 /* No agency is named: some datasets on data.cdc.gov come from other parts of HHS. */
 const note=a=>`${a.n}. data.cdc.gov. https://data.cdc.gov/d/${a.id}. Data last changed ${date(a.d)}. Accessed ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}.`;
@@ -216,24 +234,27 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if('x'in b.dataset)$('dlg').close();
  else if('eg'in b.dataset){$('chk').value=b.dataset.eg;check(b.dataset.eg)}
  else if('next'in b.dataset){const i=+b.dataset.next,box=document.createElement('div');box.innerHTML=hits.slice(i,i+10).map(a=>report(a)).join('');const first=box.querySelector('[data-note]');b.before(...box.children);if(hits.length>i+10)b.dataset.next=i+10;else b.remove();first?.focus({preventScroll:true})}
- else if('note'in b.dataset){const a=cat.get(b.dataset.note);if(!a)return;const t=note(a);try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(_){b.textContent='Copy it from below';const box=b.closest('.rep');if(!box.querySelector('.cite')){const p=document.createElement('p');p.className='cite';p.textContent=t;box.append(p)}}}});
+ else if('note'in b.dataset||'link'in b.dataset){const a=cat.get(b.dataset.note||b.dataset.link);if(!a)return;const t='link'in b.dataset?SITE+'#'+a.id:note(a);try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(_){b.textContent='Copy it from below';const box=b.closest('.rep');let p=box.querySelector('.cite');if(!p){p=document.createElement('p');p.className='cite';box.append(p)}p.textContent=t}}});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('dlg').addEventListener('close',()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
-$('ridge').addEventListener('mouseover',e=>{const a=data.find(x=>x.id===e.target.dataset.id);if(!a)return;const n=a.n;$('tip').textContent=`${n.length>80?n.slice(0,78)+'…':n}: ${num(a.age)} days`});
+$('ridge').addEventListener('mouseover',e=>{const a=data.find(x=>x.id===e.target.dataset.id);if(!a)return;const n=a.n;$('tip').textContent=`${n.length>80?n.slice(0,78)+'…':n}: ${days(a.age)}`});
 $('epi').addEventListener('mouseover',e=>{const a=data.find(x=>x.id===e.target.dataset.id);if(a)$('peek').textContent=`${a.n}. Data last changed ${date(a.d)}.`});
 $('q').addEventListener('input',e=>{state.q=e.target.value;state.max=10;if(state.q&&state.st==='dark')state.st='';rows()});
 $('topic').addEventListener('change',e=>{state.topic=e.target.value;state.max=10;rows()});
 $('sort').addEventListener('change',e=>{state.sort=e.target.value;rows()});
 $('more').addEventListener('click',()=>{state.max+=50;rows()});
+/* The Claude app blocks downloads from a page shown inside it. */
+$('csv').hidden=self!==top;
+$('csv').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+csv(picked(found()))],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=`flatline-${checkedOn}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
 $('refresh').addEventListener('click',()=>load(true));addEventListener('hashchange',route);
 
-const live=(c)=>{$('status').innerHTML=`Live data from CDC's catalog, checked ${new Date(c.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;show(c.list,c.total,c.list.filter(a=>a.s==='closed').length,c.rest)};
+const live=(c)=>{checkedOn=new Date(c.at).toISOString().slice(0,10);$('status').innerHTML=`Live data from CDC's catalog, checked ${new Date(c.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;show(c.list,c.total,c.list.filter(a=>a.s==='closed').length,c.rest)};
 async function load(force){let c;try{c=JSON.parse(localStorage.getItem(KEY));if(!enough(c?.list?.length+c?.rest?.length,SAVED_TOTAL))c=null}catch(e){}
  if(!force&&c&&Date.now()-c.at<36e5){live(c);$('refresh').hidden=false;return}
  $('refresh').hidden=true;$('status').textContent="Checking CDC's catalog…";
  try{const r=await fetch(API,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(r.status);const j=await r.json();if(!enough(j.results?.length,SAVED_TOTAL))throw Error('short');
   const all=build(j.results,Date.now());c={at:Date.now(),total:j.resultSetSize,list:all.filter(a=>a.s!=='none'),rest:all.filter(a=>a.s==='none')};try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}live(c)}
- catch(e){const all=savedCopy(),l=all.filter(a=>a.s!=='none');l.asOf=SAVED_ON;$('status').innerHTML=`Data as of ${date(SAVED_ON)} (saved copy).`;show(l,SAVED_TOTAL,l.filter(a=>a.s==='closed').length,all.filter(a=>a.s==='none'))}
+ catch(e){checkedOn=SAVED_ON;const all=savedCopy(),l=all.filter(a=>a.s!=='none');l.asOf=SAVED_ON;$('status').innerHTML=`Data as of ${date(SAVED_ON)} (saved copy).`;show(l,SAVED_TOTAL,l.filter(a=>a.s==='closed').length,all.filter(a=>a.s==='none'))}
  $('refresh').hidden=false}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>state);
 const start=d=>{if(d&&d.sort)Object.assign(state,d);$('q').value=state.q;$('sort').value=state.sort;load()};

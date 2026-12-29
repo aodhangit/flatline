@@ -7,7 +7,7 @@
      node scripts/weekly.js --out DIR    write to another folder instead (a trial run)
 
    If the download fails or looks incomplete, nothing is changed and the run fails. */
-const fs=require('fs'),path=require('path'),{build,enough,strip}=require('../rules.js'),{NOTES}=require('../notes.js');
+const fs=require('fs'),path=require('path'),{build,enough,strip}=require('../rules.js'),{NOTES,SET_ASIDE}=require('../notes.js');
 const API='https://api.us.socrata.com/api/catalog/v1?domains=data.cdc.gov&only=dataset&limit=5000';
 const HEADER='date,id,status,data_last_changed\n',NAMES={ok:'current',late:'overdue',dark:'stalled',closed:'closed',none:'no schedule'};
 
@@ -35,11 +35,13 @@ function findNotes(all,cards,text={}){const out=[],add=(a,kind,text)=>out.push({
    if(cards&&!n.words.every(w=>mine.some(t=>t.includes(w))))add(a,'note gone',`CDC's page no longer shows: “${n.words.join(' … ')}”`)}
   else if(a.s==='closed'){if(!n&&!a.r)add(a,'no words saved',`Closed by the rules (${a.w}) but notes.js has no exact words from CDC.`)}
   if(a.s!=='closed')mine.filter(t=>ENDING.test(t)&&!n?.words.some(w=>t.includes(w))).forEach(t=>add(a,'new note',`“${t}”`));
-  if(a.s!=='closed')sentences(text[a.id]).filter(t=>!n?.words.some(w=>t.includes(w))).forEach(t=>add(a,'new description note',`“${t.length>400?t.slice(0,400)+'…':t}”`))}
+  if(a.s!=='closed')sentences(text[a.id]).filter(t=>!n?.words.some(w=>t.includes(w))&&!SET_ASIDE[a.id]?.includes(t)).forEach(t=>add(a,'new description note',`“${t.length>400?t.slice(0,400)+'…':t}”`));
+  /* A sentence the author set aside counts only while CDC's wording is exactly the same. */
+  if(a.s!=='closed'&&a.id in text)(SET_ASIDE[a.id]||[]).filter(w=>!strip(text[a.id]).includes(w)).forEach(w=>add(a,'new wording',`CDC no longer shows: “${w}”`))}
  return out}
-const TITLES={'new note':'New: may say the dataset ended','new description note':'In the description: may say the dataset ended','data after end date':'Has an end date, but data arrived later','note gone':'Closing note no longer on CDC\'s page','no words saved':'Closed, but CDC\'s words are not saved yet'};
+const TITLES={'new note':'New: may say the dataset ended','new description note':'In the description: may say the dataset ended','new wording':'Wording that was set aside has changed','data after end date':'Has an end date, but data arrived later','note gone':'Closing note no longer on CDC\'s page','no words saved':'Closed, but CDC\'s words are not saved yet'};
 function reviewList(on,found,cardsOn){const safe=s=>s.replace(/([\\`*_[\]<>|#])/g,'\\$1');
- return`# Closing notes to review\n\nWritten by scripts/weekly.js on ${on}. Nothing here has changed a status. Page cards last read in full on ${cardsOn}.\n`+(found.length?Object.keys(TITLES).filter(k=>found.some(f=>f.kind===k)).map(k=>`\n## ${TITLES[k]}\n\n`+found.filter(f=>f.kind===k).map(f=>`- [ ] [${safe(f.n)}](https://data.cdc.gov/d/${f.id}) \`${f.id}\`: ${safe(f.text)}\n`).join('')).join(''):'\nNothing to review.\n')+'\nIf a dataset has ended, add CDC\'s words and end date to notes.js. For words on a page card, include `"closes": true`. For words in a description, use `"where": "description"` without it. If the words are about something else, save them with `"where": "description, about something else"` and they won\'t be listed again.\n'}
+ return`# Closing notes to review\n\nWritten by scripts/weekly.js on ${on}. Nothing here has changed a status. Page cards last read in full on ${cardsOn}.\n`+(found.length?Object.keys(TITLES).filter(k=>found.some(f=>f.kind===k)).map(k=>`\n## ${TITLES[k]}\n\n`+found.filter(f=>f.kind===k).map(f=>`- [ ] [${safe(f.n)}](https://data.cdc.gov/d/${f.id}) \`${f.id}\`: ${safe(f.text)}\n`).join('')).join(''):'\nNothing to review.\n')+'\nIf a dataset has ended, add CDC\'s words and end date to notes.js. For words on a page card, include `"closes": true`. For words in a description, use `"where": "description"` without it. If the words are about something else, add the exact sentence to SET_ASIDE in notes.js and it won\'t be listed again unless it changes.\n'}
 
 function readSaved(file){return JSON.parse(fs.readFileSync(file,'utf8').replace(/^[^{]*/,'').replace(/;\s*$/,''))}
 

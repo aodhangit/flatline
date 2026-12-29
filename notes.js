@@ -5,7 +5,6 @@
    The site, the backup copy and the weekly job all read this file.
    words   exact text from CDC, in one or more pieces
    where   where on CDC's listing it appears
-           ("description, about something else" keeps the weekly job from listing those words again, and closes nothing)
    end     the end date those words give, or null if they give none
    closes  true: approved by the author, and it makes the dataset Closed, unless data arrived after the end date.
            Without it, the entry is evidence for a dataset that rules.js closes. Words from a description also
@@ -77,6 +76,12 @@ const NOTES={
 const UNRATED={
  '9dzk-mvmi':'CDC lists its schedule as “irregular” in two fields and weekly in a third, so it is not rated.'
 };
-const Notes={NOTES,UNRATED};
+/* Sentences in a description that sound like an ending but are about something else. Set aside by the author on December 24, 2026.
+   They close nothing and rate nothing. The weekly job stays quiet about these exact sentences only: it lists the dataset again if one changes or a new one appears. */
+const SET_ASIDE={
+ '5c6r-xi2t':["*Vaccination data updates for the 2024-2025 respiratory illness season ended on May 2, 2025."],
+ 'gvsb-yw6g':["On May 11, 2023, CDC discontinued utilizing the COVID electronic laboratory reporting (CELR) platform as the primary laboratory source of COVID-19 results.","These data are archived at health.data.gov."]
+};
+const Notes={NOTES,UNRATED,SET_ASIDE};
 if(typeof module!=='undefined'&&module.exports)module.exports=Notes;else globalThis.Notes=Notes;
 })();

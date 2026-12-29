@@ -1,6 +1,6 @@
 /* Tests for the status rules and the weekly job. Run: node tests/test.js */
 const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path');
-const {period,build,enough}=require('../rules.js'),{NOTES,UNRATED}=require('../notes.js'),W=require('../scripts/weekly.js');
+const {period,build,enough}=require('../rules.js'),{NOTES,UNRATED,SET_ASIDE}=require('../notes.js'),W=require('../scripts/weekly.js');
 const NOW=Date.parse('2026-12-23T12:00:00Z'),DAY=864e5,ago=n=>new Date(NOW-n*DAY).toISOString();
 let n=0;const test=(name,f)=>{f();n++;console.log('ok  '+name)};
 const item=(id,name,freq,age,description='')=>({resource:{id,name,description,data_updated_at:ago(age),metadata_updated_at:ago(1),page_views:{page_views_last_month:5}},classification:{domain_metadata:freq?[{key:'Common-Core_Update-Frequency',value:freq}]:[]}});
@@ -47,7 +47,15 @@ test('notes: descriptions are flagged for review, and the status stays',()=>{con
   assert.strictEqual(last(),was);return[m.found.map(f=>f.kind+' '+f.text),s.flagged,fs.readFileSync(path.join(d,'data/to-review.md'),'utf8')]};
  const[f,g,l]=desc('Weekly counts. This dataset is no longer updated. More text.');assert.deepStrictEqual([f,g],[['new description note “This dataset is no longer updated.”'],['d001-aaaa']]);assert(/In the description/.test(l)&&/no longer updated/.test(l));
  for(const t of['Weekly counts.','Archived data are here: https://example.org','An archive of weekly trends.'])assert.deepStrictEqual(desc(t).slice(0,2),[[],[]],t)});
-test('notes: saved description words are not flagged again',()=>{const l=rated(),t='This dataset is no longer updated.';NOTES['aaaa-0001']={words:[t],where:'description, about something else',end:null};try{assert.deepStrictEqual(W.findNotes(l,good,{'aaaa-0001':t}).map(f=>f.kind),['data after end date']);assert.strictEqual(build([item('aaaa-0001','Counts','Weekly',900,t)],NOW)[0].s,'dark')}finally{delete NOTES['aaaa-0001']}});
+test('notes: set-aside sentences stay quiet until the wording changes or a new note appears',()=>{
+ for(const id of['5c6r-xi2t','gvsb-yw6g']){const w=SET_ASIDE[id],text=w.join(' ')+' More.',f=(t,cards={[id]:[]})=>{const l=build([item(id,'Counts','Weekly',5,t)],NOW);assert.strictEqual(l[0].s,'ok');return W.findNotes(l,cards,{[id]:t}).map(x=>x.kind)};
+  assert.deepStrictEqual(f(text),[]);
+  assert.deepStrictEqual(f(text.replace(w[0],w[0].slice(0,-1)+' for good.')),['new description note','new wording']);
+  assert.deepStrictEqual(f('Counts by week.'),w.map(()=>'new wording'));
+  assert.deepStrictEqual(f(text+' This dataset is no longer updated.'),['new description note']);
+  assert.deepStrictEqual(f(text,{[id]:[w[0]]}),['new note']);
+  /* Setting a sentence aside is not a rating: the usual rules still apply if the data stops changing. */
+  const late=build([item(id,'Counts','Weekly',900,text)],NOW)[0];assert.deepStrictEqual([late.s,late.u],['dark',undefined])}});
 test('notes: a full run saves the list, the flag and the check date, and changes no status',()=>{const d=seed(),c=catalog(),with_=t=>Object.fromEntries(c.results.map(x=>[x.resource.id,x.resource.id==='d001-aaaa'?[t]:[]]));
  const run=(t,now)=>{W.run(c,{from:d,out:d,now,cards:t&&with_(t)});return W.readSaved(path.join(d,'saved.js'))},st=s=>s.rows.map(r=>r[7]).join(),file=path.join(d,'data/to-review.md');
  const a=run('Weekly tool',NOW);assert.deepStrictEqual([a.cards,a.flagged],['2026-12-23',[]]);assert(/Nothing to review/.test(fs.readFileSync(file,'utf8')));
@@ -55,5 +63,9 @@ test('notes: a full run saves the list, the flag and the check date, and changes
  /* Pages unreadable the next week: old date, flags and list are kept. */
  const e=run(null,NOW+7*DAY);assert.deepStrictEqual([e.on,e.cards,e.flagged],['2026-12-30','2026-12-23',['d001-aaaa']]);assert.strictEqual(fs.readFileSync(file,'utf8'),list)});
 
+test('one day is written "1 day" everywhere the page shows an age',()=>{const page=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),get=k=>page.match(new RegExp('^const '+k+'=.*;$','m'))[0];
+ const {days,span}=new Function(get('num')+get('days')+get('span')+'return{days,span}')();
+ assert.deepStrictEqual([0,1,2,1234].map(days),['0 days','1 day','2 days','1,234 days']);assert.deepStrictEqual([1,2,59,60,800].map(span),['1 day','2 days','59 days','2 months','2.2 years']);
+ assert(!/\} days/.test(page),'an age is written without days()')});
 test('the backup copy in this folder is complete and readable by the site',()=>{const s=W.readSaved(path.join(__dirname,'..','saved.js'));assert.strictEqual(s.rows.length,s.total);assert(s.total>=800);assert(s.rows.every(r=>r[4]>=r[3]),'a label is earlier than its data date');assert(s.rows.every(r=>/^\w{4}-\w{4}$/.test(r[0])&&r[1]&&/^\d{4}-\d\d-\d\d$/.test(r[3])&&['ok','late','dark','closed','none'].includes(r[7])))});
 console.log(n+' tests passed');

@@ -1,6 +1,6 @@
 /* Flatline's status rules. The site and the weekly job both use this file, so they can't disagree. */
 (function(){
-const {NOTES}=typeof module!=='undefined'&&module.exports?require('./notes.js'):globalThis.Notes;
+const {NOTES,SET_ASIDE}=typeof module!=='undefined'&&module.exports?require('./notes.js'):globalThis.Notes;
 const GRACE=30,DARK=180,DAY=864e5;
 /* A partial catalog would give wrong counts, so anything below 80% of the usual size is treated as a failed download. */
 const enough=(n,usual)=>n>=usual*.8;
@@ -37,7 +37,7 @@ function build(results,now){const newest={};
   return{id:r.id,n:strip(r.name).replace(/,(?=[A-Z])/g,', '),f:g('Common-Core_Update-Frequency')||g('Common-Core-3_Update-Frequency')||g('Data-Quality_Update-Frequency'),d:r.data_updated_at.slice(0,10),m:label(r),v:r.page_views?.page_views_last_month||0,c:x.classification.domain_category||'',t:strip(r.description)}});
  all.forEach(a=>{const k=norm(a.n);if(!newest[k]||a.d>newest[k].d)newest[k]=a});
  return all.map(a=>{a.p=a.f?period(a.f):null;if(a.p===null)return{id:a.id,n:a.n,d:a.d,m:a.m,v:a.v,s:'none'};a.topic=topic(a.n,a.c);judge(a,now);
-  const T=(a.n+' '+a.t).replace(/archived data (are|is) (available )?here/ig,''),nw=newest[norm(a.n)];
+  const T=(SET_ASIDE[a.id]||[]).reduce((t,w)=>t.replace(w,''),a.n+' '+a.t).replace(/archived data (are|is) (available )?here/ig,''),nw=newest[norm(a.n)];
   const yr=[...a.n.matchAll(/\b((?:19|20)\d\d)\s*[-–─]\s*((?:19|20)\d\d)\b/g)].pop()||a.n.match(/()\b\w+ (20\d\d)\s*$/);
   const close=(w,r)=>{a.s='closed';a.w=w;a.r=r};
   if(a.p===0||/archived?\b/i.test(a.n))close('CDC marks this dataset as finished.');
